@@ -54,6 +54,7 @@ Initial cross-harness status (no behavioral tests have been executed):
 | Kiro | Not verified | Not verified | Not verified | Pending |
 | OpenCode | Not verified | Not verified | Not verified | Pending |
 | Hermes Agent | Not verified | Not verified | Not verified | Pending; record project trust state |
+| Muse | Not verified | Not verified | Not verified | Skill folder format (`<name>/SKILL.md` in `~/workspace/custom-skills/`) matches Muse custom-skill discovery; native activation not verified |
 
 Update this summary only from recorded scenario results. Evidence should include scenario, harness/version/model, OS, scope, skill source/version, loading mode, expected and actual behavior, command/transcript reference, result, and follow-up. Repeat after relevant harness/model/skill changes; one successful run does not establish future reliability.
 

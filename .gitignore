@@ -25,6 +25,7 @@ Desktop.ini
 # The canonical sources are skills/ and commands/.
 /.claude/
 /.hermes/
+/.muse/
 /.opencode/
 /.kiro/skills/
 /.kiro/steering/kiro-review.md

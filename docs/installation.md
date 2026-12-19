@@ -11,7 +11,7 @@ Keep `skill-install.ps1` and `skill-install.sh` (and the matching `skill-uninsta
 - **WSL:** global installation targets the Linux user's home, not the Windows harness profiles. Use PowerShell to install for Windows-native harnesses.
 - **Git Bash:** use POSIX paths such as `/c/Users/name/project`, including environment overrides. This environment is not part of the verified test matrix in [Verification](verification.md).
 
-Both installers copy a baseline for all five harnesses; they do not detect or install harness executables, change permissions, grant project trust, or guarantee skill activation. Review existing files before installation: matching skill and review-command files are overwritten; unrelated files are not removed. Instruction files retain their content and receive missing paragraphs from the shared [required engineering workflow](../skills/solid-tdd-craft/references/WORKFLOW.md) without duplicating unchanged guidance. Existing installations with only the original guidance line are upgraded on rerun. Previously installed or manually customized instructions are not removed; review any conflicting older guidance yourself. Installation is not transactional; after a permission or filesystem failure, correct the reported issue and rerun.
+Both installers copy a baseline for all six harnesses; they do not detect or install harness executables, change permissions, grant project trust, or guarantee skill activation. Review existing files before installation: matching skill and review-command files are overwritten; unrelated files are not removed. Instruction files retain their content and receive missing paragraphs from the shared [required engineering workflow](../skills/solid-tdd-craft/references/WORKFLOW.md) without duplicating unchanged guidance. Existing installations with only the original guidance line are upgraded on rerun. Previously installed or manually customized instructions are not removed; review any conflicting older guidance yourself. Installation is not transactional; after a permission or filesystem failure, correct the reported issue and rerun.
 
 ## Install for a project
 
@@ -39,6 +39,8 @@ This trust step is not automated: it changes a security boundary. See the [Herme
 
 The `.github/prompts/review.prompt.md` file is for VS Code's Local harness. In Copilot agent mode, invoke the installed `code-review` skill.
 
+Muse project skills are copied to `.muse/skills/`, a project-local copy Muse can be pointed at or synced into its user-level custom skills; the always-on workflow goes into the project `AGENTS.md`, which Muse reads automatically.
+
 ## Install on this machine
 
 Install all 19 skills and user-level instructions for the current operating-system account (not every account on the device):
@@ -58,6 +60,7 @@ bash ./skill-install.sh --global
 | Kiro | `~/.kiro/skills/` | `~/.kiro/steering/solid-tdd-craft.md` |
 | OpenCode | `~/.config/opencode/skills/` | `~/.config/opencode/AGENTS.md` |
 | Hermes Agent | `${HERMES_HOME:-~/.hermes}/skills/` | Not applicable |
+| Muse | `${MUSE_WORKSPACE:-~/workspace}/custom-skills/` | `~/AGENTS.md` |
 
 These paths are the installer's defaults. The `SKILL.md` files are copied into a folder named for each skill ID. The installer's project mode is useful when a team needs checked-in, repository-specific copies instead of personal skills.
 
@@ -76,14 +79,14 @@ HERMES_HOME="$HOME/.hermes" bash ./skill-install.sh --global
 
 Hermes global skills are available to the profile; project skills still require `hermes skills trust`. Do not trust an unfamiliar repository or skill without reviewing it. Project skills may be committed with the project; machine-wide skills remain under your user profile. Restart or open a new session if a harness does not discover newly installed skills.
 
-The global installer also adds review commands for Claude Code, Kiro, and OpenCode. It honors nonempty `KIRO_HOME`, `HERMES_HOME`, and `XDG_CONFIG_HOME` overrides; OpenCode is installed under `$XDG_CONFIG_HOME/opencode`, defaulting to `~/.config/opencode`. Set the same profile environment when starting the harness. Empty or unset overrides use the defaults above.
+The global installer also adds review commands for Claude Code, Kiro, and OpenCode. It honors nonempty `KIRO_HOME`, `HERMES_HOME`, `XDG_CONFIG_HOME`, and `MUSE_WORKSPACE` overrides; Muse custom skills go under `$MUSE_WORKSPACE/custom-skills`, defaulting to `~/workspace/custom-skills`, with the workflow in `~/AGENTS.md`. OpenCode is installed under `$XDG_CONFIG_HOME/opencode`, defaulting to `~/.config/opencode`. Set the same profile environment when starting the harness. Empty or unset overrides use the defaults above.
 
-Global paths must be absolute and are validated before files are written. PowerShell accepts Windows drive/UNC paths and `-HomePath <path>` for a custom home or isolated tests. Explicit profile overrides still take precedence over `-HomePath`; clear or redirect all three overrides when testing. Bash requires absolute POSIX paths and a nonempty absolute `HOME` for global installation. Global scope does not accept a project target; unknown options and extra target arguments are errors. Run `bash ./skill-install.sh --help` or `Get-Help .\skill-install.ps1` for command syntax.
+Global paths must be absolute and are validated before files are written. PowerShell accepts Windows drive/UNC paths and `-HomePath <path>` for a custom home or isolated tests. Explicit profile overrides still take precedence over `-HomePath`; clear or redirect all overrides when testing. Bash requires absolute POSIX paths and a nonempty absolute `HOME` for global installation. Global scope does not accept a project target; unknown options and extra target arguments are errors. Run `bash ./skill-install.sh --help` or `Get-Help .\skill-install.ps1` for command syntax.
 
 
 ## Choose harnesses
 
-By default both installers act on all five harnesses. Pass `--harness` (Bash) or `-Harness` (PowerShell) to limit a run to some of them. Valid names are `claude`, `copilot`, `kiro`, `opencode`, and `hermes`. Bash accepts a comma-separated list or repeated flags, and PowerShell accepts a list. Unknown names are rejected before any file is written.
+By default both installers act on all six harnesses. Pass `--harness` (Bash) or `-Harness` (PowerShell) to limit a run to some of them. Valid names are `claude`, `copilot`, `kiro`, `opencode`, `hermes`, and `muse`. Bash accepts a comma-separated list or repeated flags, and PowerShell accepts a list. Unknown names are rejected before any file is written.
 
 ```powershell
 .\skill-install.ps1 -Target . -Harness kiro, claude
@@ -95,7 +98,7 @@ bash ./skill-install.sh --project . --harness kiro,claude
 bash ./skill-install.sh --global --harness copilot
 ```
 
-Each harness owns these files: Claude Code (`.claude/skills`, `CLAUDE.md`, `.claude/commands/review.md`), GitHub Copilot (`.github/skills`, `.github/copilot-instructions.md`, `.github/prompts/review.prompt.md`), Kiro (`.kiro/skills`, `.kiro/steering/craft.md`, `.kiro/steering/kiro-review.md`), OpenCode (`.opencode/skills`, `AGENTS.md`, `.opencode/commands/review.md`), and Hermes Agent (`.hermes/skills`). Global scope uses the paths in the table above. `AGENTS.md` is assigned to OpenCode even though other tools may read it.
+Each harness owns these files: Claude Code (`.claude/skills`, `CLAUDE.md`, `.claude/commands/review.md`), GitHub Copilot (`.github/skills`, `.github/copilot-instructions.md`, `.github/prompts/review.prompt.md`), Kiro (`.kiro/skills`, `.kiro/steering/craft.md`, `.kiro/steering/kiro-review.md`), OpenCode (`.opencode/skills`, `AGENTS.md`, `.opencode/commands/review.md`), Hermes Agent (`.hermes/skills`), and Muse (`.muse/skills`, `AGENTS.md`). Global scope uses the paths in the table above. Project `AGENTS.md` is shared by OpenCode and Muse; uninstalling either removes the workflow lines from it.
 
 ## Uninstall
 

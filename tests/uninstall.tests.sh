@@ -11,6 +11,7 @@ export HOME="$TEMP_HOME/user home"
 export KIRO_HOME="$TEMP_HOME/kiro-profile"
 export HERMES_HOME="$TEMP_HOME/hermes-profile"
 export XDG_CONFIG_HOME="$TEMP_HOME/custom config"
+export MUSE_WORKSPACE="$TEMP_HOME/muse workspace"
 mkdir -p "$HOME/.claude"
 
 instruction='For any code change, follow the `solid-tdd-craft` skill and its companion skills; its Restrictions are mandatory.'
@@ -51,32 +52,34 @@ if bash "$UNINSTALLER" --unknown >/dev/null 2>&1; then echo "Expected an unknown
 if bash "$UNINSTALLER" --global ignored-target >/dev/null 2>&1; then echo "Expected extra global arguments to be rejected." >&2; exit 1; fi
 if bash "$UNINSTALLER" --project "$TEMP_HOME/p" extra >/dev/null 2>&1; then echo "Expected extra project arguments to be rejected." >&2; exit 1; fi
 if KIRO_HOME=relative-kiro-home bash "$UNINSTALLER" --global >/dev/null 2>&1; then echo "Expected a relative KIRO_HOME to be rejected." >&2; exit 1; fi
+if MUSE_WORKSPACE=relative-muse-workspace bash "$UNINSTALLER" --global >/dev/null 2>&1; then echo "Expected a relative MUSE_WORKSPACE to be rejected." >&2; exit 1; fi
 bash "$UNINSTALLER" --help | grep -F 'skill-uninstall.sh' >/dev/null
 
 # Uninstalling when nothing is installed succeeds and creates nothing.
 bash "$UNINSTALLER" --global >/dev/null
-assert_absent "$HOME/.claude/skills" "$HOME/.copilot" "$KIRO_HOME" "$HERMES_HOME" "$XDG_CONFIG_HOME"
+assert_absent "$HOME/.claude/skills" "$HOME/.copilot" "$KIRO_HOME" "$HERMES_HOME" "$XDG_CONFIG_HOME" "$MUSE_WORKSPACE" "$HOME/AGENTS.md"
 
 # Global scope.
 printf 'Existing guidance\r\n%s\r\n' "$instruction" > "$HOME/.claude/CLAUDE.md"
 bash "$INSTALLER" --global >/dev/null
-mkdir -p "$HOME/.claude/skills/my-own-skill" "$HERMES_HOME/skills/my-own-skill"
+mkdir -p "$HOME/.claude/skills/my-own-skill" "$HERMES_HOME/skills/my-own-skill" "$MUSE_WORKSPACE/custom-skills/my-own-skill"
 echo 'mine' > "$HOME/.claude/skills/my-own-skill/SKILL.md"
 echo 'mine' > "$HERMES_HOME/skills/my-own-skill/SKILL.md"
+echo 'mine' > "$MUSE_WORKSPACE/custom-skills/my-own-skill/SKILL.md"
 echo 'customized' >> "$XDG_CONFIG_HOME/opencode/commands/review.md"
 
 bash "$UNINSTALLER" --global >/dev/null
-for root in "$HOME/.claude/skills" "$HOME/.copilot/skills" "$KIRO_HOME/skills" "$HERMES_HOME/skills" "$XDG_CONFIG_HOME/opencode/skills"; do
+for root in "$HOME/.claude/skills" "$HOME/.copilot/skills" "$KIRO_HOME/skills" "$HERMES_HOME/skills" "$XDG_CONFIG_HOME/opencode/skills" "$MUSE_WORKSPACE/custom-skills"; do
   assert_no_skills "$root"
 done
-assert_present "$HOME/.claude/skills/my-own-skill/SKILL.md" "$HERMES_HOME/skills/my-own-skill/SKILL.md"
+assert_present "$HOME/.claude/skills/my-own-skill/SKILL.md" "$HERMES_HOME/skills/my-own-skill/SKILL.md" "$MUSE_WORKSPACE/custom-skills/my-own-skill/SKILL.md"
 assert_absent "$HOME/.copilot/skills" "$KIRO_HOME/skills" "$XDG_CONFIG_HOME/opencode/skills"
 # Instruction files: user content survives with its line endings; installer-created files are removed.
 assert_present "$HOME/.claude/CLAUDE.md"
 assert_no_workflow "$HOME/.claude/CLAUDE.md"
 tr -d '\r' < "$HOME/.claude/CLAUDE.md" | grep -Fx 'Existing guidance' >/dev/null
 test "$(tr -cd '\r' < "$HOME/.claude/CLAUDE.md" | wc -c)" -ge 1
-assert_absent "$HOME/.copilot/copilot-instructions.md" "$KIRO_HOME/steering/solid-tdd-craft.md" "$XDG_CONFIG_HOME/opencode/AGENTS.md"
+assert_absent "$HOME/.copilot/copilot-instructions.md" "$KIRO_HOME/steering/solid-tdd-craft.md" "$XDG_CONFIG_HOME/opencode/AGENTS.md" "$HOME/AGENTS.md"
 # Review commands: pristine copies are removed, customized copies are kept.
 assert_absent "$HOME/.claude/commands/review.md" "$KIRO_HOME/steering/kiro-review.md"
 assert_present "$XDG_CONFIG_HOME/opencode/commands/review.md"
@@ -95,7 +98,7 @@ echo 'keep me' > "$PROJECT/notes.txt"
 bash "$INSTALLER" --project "$PROJECT" >/dev/null
 
 bash "$UNINSTALLER" --project "$PROJECT" >/dev/null
-for root in .claude/skills .github/skills .kiro/skills .hermes/skills .opencode/skills; do
+for root in .claude/skills .github/skills .kiro/skills .hermes/skills .opencode/skills .muse/skills; do
   assert_no_skills "$PROJECT/$root"
   assert_absent "$PROJECT/$root"
 done
@@ -128,11 +131,18 @@ assert_absent "$SEL/.claude/skills" "$SEL/CLAUDE.md" "$SEL/.hermes/skills"
 assert_present "$SEL/.github/skills/solid-tdd-craft/SKILL.md" "$SEL/AGENTS.md"
 bash "$UNINSTALLER" --harness copilot --harness opencode "$SEL" >/dev/null
 assert_absent "$SEL/.github/skills" "$SEL/.github/copilot-instructions.md" "$SEL/AGENTS.md" "$SEL/.opencode/skills"
+assert_present "$SEL/.muse/skills/solid-tdd-craft/SKILL.md"
+bash "$UNINSTALLER" --harness muse "$SEL" >/dev/null
+assert_absent "$SEL/.muse/skills"
 
 bash "$INSTALLER" --global >/dev/null
 bash "$UNINSTALLER" --global --harness opencode >/dev/null
 assert_absent "$XDG_CONFIG_HOME/opencode/skills" "$XDG_CONFIG_HOME/opencode/AGENTS.md"
-assert_present "$HOME/.copilot/skills/solid-tdd-craft/SKILL.md" "$KIRO_HOME/skills/solid-tdd-craft/SKILL.md" "$HERMES_HOME/skills/solid-tdd-craft/SKILL.md"
+assert_present "$HOME/.copilot/skills/solid-tdd-craft/SKILL.md" "$KIRO_HOME/skills/solid-tdd-craft/SKILL.md" "$HERMES_HOME/skills/solid-tdd-craft/SKILL.md" "$MUSE_WORKSPACE/custom-skills/solid-tdd-craft/SKILL.md" "$HOME/AGENTS.md"
+bash "$UNINSTALLER" --global --harness muse >/dev/null
+assert_no_skills "$MUSE_WORKSPACE/custom-skills"
+assert_absent "$HOME/AGENTS.md"
+assert_present "$HOME/.copilot/skills/solid-tdd-craft/SKILL.md"
 bash "$UNINSTALLER" --global >/dev/null
 assert_absent "$HOME/.copilot/skills" "$KIRO_HOME/skills"
 

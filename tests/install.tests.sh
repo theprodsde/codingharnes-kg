@@ -10,6 +10,7 @@ export HOME="$TEMP_HOME/user home"
 export KIRO_HOME="$TEMP_HOME/kiro-profile"
 export HERMES_HOME="$TEMP_HOME/hermes-profile"
 export XDG_CONFIG_HOME="$TEMP_HOME/custom config"
+export MUSE_WORKSPACE="$TEMP_HOME/muse workspace"
 mkdir -p "$HOME/.claude"
 
 instruction='For any code change, follow the `solid-tdd-craft` skill and its companion skills; its Restrictions are mandatory.'
@@ -76,6 +77,10 @@ if HERMES_HOME='C:\Windows-profile' bash "$INSTALLER" --global >/dev/null 2>&1; 
   echo "Expected a non-POSIX profile path to be rejected." >&2
   exit 1
 fi
+if MUSE_WORKSPACE=relative-muse-workspace bash "$INSTALLER" --global >/dev/null 2>&1; then
+  echo "Expected a relative MUSE_WORKSPACE to be rejected." >&2
+  exit 1
+fi
 test ! -e "$HOME/.claude/skills"
 
 bash "$INSTALLER" --global >/dev/null
@@ -85,6 +90,8 @@ assert_skill_set "$HOME/.copilot/skills"
 assert_skill_set "$KIRO_HOME/skills"
 assert_skill_set "$HERMES_HOME/skills"
 assert_skill_set "$XDG_CONFIG_HOME/opencode/skills"
+assert_skill_set "$MUSE_WORKSPACE/custom-skills"
+assert_workflow "$HOME/AGENTS.md"
 assert_paths "$HOME" \
   .claude/CLAUDE.md \
   .copilot/copilot-instructions.md \
@@ -97,7 +104,7 @@ assert_paths "$KIRO_HOME" \
 bash "$INSTALLER" --global >/dev/null
 test "$(tr -d '\r' < "$HOME/.claude/CLAUDE.md" | grep -Fxc "$instruction")" -eq 1
 grep -Fq 'Existing guidance' "$HOME/.claude/CLAUDE.md"
-for path in "$HOME/.claude/CLAUDE.md" "$HOME/.copilot/copilot-instructions.md" "$KIRO_HOME/steering/solid-tdd-craft.md" "$XDG_CONFIG_HOME/opencode/AGENTS.md"; do
+for path in "$HOME/.claude/CLAUDE.md" "$HOME/.copilot/copilot-instructions.md" "$KIRO_HOME/steering/solid-tdd-craft.md" "$XDG_CONFIG_HOME/opencode/AGENTS.md" "$HOME/AGENTS.md"; do
   assert_workflow "$path"
 done
 
@@ -115,6 +122,7 @@ assert_skill_set "$PROJECT/.github/skills"
 assert_skill_set "$PROJECT/.kiro/skills"
 assert_skill_set "$PROJECT/.hermes/skills"
 assert_skill_set "$PROJECT/.opencode/skills"
+assert_skill_set "$PROJECT/.muse/skills"
 assert_paths "$PROJECT" \
   CLAUDE.md \
   .github/copilot-instructions.md \
@@ -128,10 +136,12 @@ assert_paths "$PROJECT" \
 (cd "$PROJECT"; bash "$INSTALLER" >/dev/null)
 test "$(grep -Fxc "$instruction" "$PROJECT/AGENTS.md")" -eq 1
 
-env -u KIRO_HOME -u HERMES_HOME -u XDG_CONFIG_HOME HOME="$TEMP_HOME/defaults" bash "$INSTALLER" --global >/dev/null
+env -u KIRO_HOME -u HERMES_HOME -u XDG_CONFIG_HOME -u MUSE_WORKSPACE HOME="$TEMP_HOME/defaults" bash "$INSTALLER" --global >/dev/null
 assert_skill_set "$TEMP_HOME/defaults/.config/opencode/skills"
 assert_skill_set "$TEMP_HOME/defaults/.kiro/skills"
 assert_skill_set "$TEMP_HOME/defaults/.hermes/skills"
+assert_skill_set "$TEMP_HOME/defaults/workspace/custom-skills"
+assert_workflow "$TEMP_HOME/defaults/AGENTS.md"
 
 # Harness selection: only the named harnesses are installed; no selection installs all.
 absent() { local base="$1" path; shift; for path in "$@"; do test ! -e "$base/$path" || { echo "Unexpected $base/$path" >&2; return 1; }; done; }
@@ -140,7 +150,7 @@ mkdir -p "$SEL"
 bash "$INSTALLER" --project "$SEL" --harness kiro >/dev/null
 assert_skill_set "$SEL/.kiro/skills"
 assert_paths "$SEL" .kiro/steering/craft.md .kiro/steering/kiro-review.md
-absent "$SEL" .claude .github .hermes .opencode CLAUDE.md AGENTS.md
+absent "$SEL" .claude .github .hermes .opencode .muse CLAUDE.md AGENTS.md
 bash "$INSTALLER" --harness=claude,hermes "$SEL" >/dev/null
 bash "$INSTALLER" "$SEL" --harness opencode >/dev/null
 assert_skill_set "$SEL/.claude/skills"
@@ -150,10 +160,23 @@ assert_paths "$SEL" CLAUDE.md AGENTS.md .claude/commands/review.md .opencode/com
 absent "$SEL" .github
 
 GSEL="$TEMP_HOME/selected-home"
-env -u KIRO_HOME -u HERMES_HOME -u XDG_CONFIG_HOME HOME="$GSEL" bash "$INSTALLER" --global --harness copilot >/dev/null
+env -u KIRO_HOME -u HERMES_HOME -u XDG_CONFIG_HOME -u MUSE_WORKSPACE HOME="$GSEL" bash "$INSTALLER" --global --harness copilot >/dev/null
 assert_skill_set "$GSEL/.copilot/skills"
 assert_paths "$GSEL" .copilot/copilot-instructions.md
-absent "$GSEL" .claude .kiro .hermes .config
+absent "$GSEL" .claude .kiro .hermes .config workspace AGENTS.md
+
+# Muse alone: project skills + AGENTS.md; global custom-skills + ~/AGENTS.md.
+MSEL="$TEMP_HOME/muse project"
+mkdir -p "$MSEL"
+bash "$INSTALLER" --project "$MSEL" --harness muse >/dev/null
+assert_skill_set "$MSEL/.muse/skills"
+assert_workflow "$MSEL/AGENTS.md"
+absent "$MSEL" .claude .github .kiro .hermes .opencode CLAUDE.md
+MGSEL="$TEMP_HOME/muse-home"
+env -u MUSE_WORKSPACE HOME="$MGSEL" bash "$INSTALLER" --global --harness muse >/dev/null
+assert_skill_set "$MGSEL/workspace/custom-skills"
+assert_workflow "$MGSEL/AGENTS.md"
+absent "$MGSEL" .claude .copilot .kiro .hermes .config
 
 if bash "$INSTALLER" --project "$TEMP_HOME/bad-harness" --harness bogus >/dev/null 2>&1; then
   echo "Expected an unknown harness to be rejected." >&2; exit 1

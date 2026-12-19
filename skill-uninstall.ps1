@@ -6,7 +6,7 @@ param(
   [string]$Target = ".",
   [ValidateNotNullOrEmpty()]
   [string]$HomePath = $HOME,
-  [ValidateSet("claude", "copilot", "kiro", "opencode", "hermes")]
+  [ValidateSet("claude", "copilot", "kiro", "opencode", "hermes", "muse")]
   [string[]]$Harness = @()
 )
 
@@ -26,7 +26,8 @@ if ($Scope -eq "Global") {
   $kiroHome = if ($env:KIRO_HOME) { $env:KIRO_HOME } else { Join-Path $HomePath ".kiro" }
   $hermesHome = if ($env:HERMES_HOME) { $env:HERMES_HOME } else { Join-Path $HomePath ".hermes" }
   $configHome = if ($env:XDG_CONFIG_HOME) { $env:XDG_CONFIG_HOME } else { Join-Path $HomePath ".config" }
-  foreach ($entry in @(@("KIRO_HOME", $kiroHome), @("HERMES_HOME", $hermesHome), @("XDG_CONFIG_HOME", $configHome))) {
+  $museWorkspace = if ($env:MUSE_WORKSPACE) { $env:MUSE_WORKSPACE } else { Join-Path $HomePath "workspace" }
+  foreach ($entry in @(@("KIRO_HOME", $kiroHome), @("HERMES_HOME", $hermesHome), @("XDG_CONFIG_HOME", $configHome), @("MUSE_WORKSPACE", $museWorkspace))) {
     if (-not (Test-AbsolutePath $entry[1])) { throw "$($entry[0]) must be an absolute path when set." }
   }
   $opencodeHome = Join-Path $configHome "opencode"
@@ -126,6 +127,10 @@ if ($Scope -eq "Global") {
   if (Test-Harness "hermes") {
     Remove-Skills (Join-Path $hermesHome "skills")
   }
+  if (Test-Harness "muse") {
+    Remove-Skills (Join-Path $museWorkspace "custom-skills")
+    Remove-Lines (Join-Path $HomePath "AGENTS.md") "# Agent Instructions"
+  }
   if (Test-Harness "opencode") {
     Remove-Skills (Join-Path $opencodeHome "skills")
     Remove-Lines (Join-Path $opencodeHome "AGENTS.md") "# Global Agent Instructions"
@@ -149,6 +154,10 @@ if ($Scope -eq "Global") {
   }
   if (Test-Harness "hermes") {
     Remove-Skills (Join-Path $Target ".hermes\skills")
+  }
+  if (Test-Harness "muse") {
+    Remove-Skills (Join-Path $Target ".muse\skills")
+    Remove-Lines (Join-Path $Target "AGENTS.md") "# Agent Instructions"
   }
   if (Test-Harness "opencode") {
     Remove-Skills (Join-Path $Target ".opencode\skills")
