@@ -5,6 +5,7 @@ $homePath = Join-Path ([System.IO.Path]::GetTempPath()) ([guid]::NewGuid().ToStr
 $originalKiroHome = $env:KIRO_HOME
 $originalHermesHome = $env:HERMES_HOME
 $originalXdgConfigHome = $env:XDG_CONFIG_HOME
+$originalMuseWorkspace = $env:MUSE_WORKSPACE
 $skills = @("solid-tdd-craft", "tdd-workflow", "solid-design", "clean-code", "code-review", "security-review", "production-readiness", "deployment", "microservices-architecture", "monolithic-architecture", "frontend-development", "backend-development", "database-production", "api-contracts", "authentication-authorization", "dependency-supply-chain", "configuration-secrets", "observability-recovery", "data-privacy-retention")
 
 function Assert-Absent([string[]]$Paths) {
@@ -37,6 +38,7 @@ try {
   $env:KIRO_HOME = Join-Path $global ".kiro-profile"
   $env:HERMES_HOME = Join-Path $global ".hermes-profile"
   $env:XDG_CONFIG_HOME = Join-Path $global "custom config"
+  $env:MUSE_WORKSPACE = Join-Path $global "muse workspace"
   $xdgOpencode = Join-Path $env:XDG_CONFIG_HOME "opencode"
   $instruction = "For any code change, follow the ``solid-tdd-craft`` skill and its companion skills; its Restrictions are mandatory."
 
@@ -52,23 +54,23 @@ try {
   New-Item -ItemType Directory -Force -Path (Split-Path $claudeInstructions) | Out-Null
   [System.IO.File]::WriteAllText($claudeInstructions, "Existing guidance`r`n$instruction`r`n")
   & $installer -Scope Global -HomePath $global
-  foreach ($custom in @((Join-Path $global ".claude\skills\my-own-skill"), (Join-Path $env:HERMES_HOME "skills\my-own-skill"))) {
+  foreach ($custom in @((Join-Path $global ".claude\skills\my-own-skill"), (Join-Path $env:HERMES_HOME "skills\my-own-skill"), (Join-Path $env:MUSE_WORKSPACE "custom-skills\my-own-skill"))) {
     New-Item -ItemType Directory -Force -Path $custom | Out-Null
     [System.IO.File]::WriteAllText((Join-Path $custom "SKILL.md"), "mine")
   }
   Add-Content -LiteralPath (Join-Path $xdgOpencode "commands\review.md") -Value "customized"
 
   & $uninstaller -Scope Global -HomePath $global
-  foreach ($root in @((Join-Path $global ".claude\skills"), (Join-Path $global ".copilot\skills"), (Join-Path $env:KIRO_HOME "skills"), (Join-Path $env:HERMES_HOME "skills"), (Join-Path $xdgOpencode "skills"))) {
+  foreach ($root in @((Join-Path $global ".claude\skills"), (Join-Path $global ".copilot\skills"), (Join-Path $env:KIRO_HOME "skills"), (Join-Path $env:HERMES_HOME "skills"), (Join-Path $xdgOpencode "skills"), (Join-Path $env:MUSE_WORKSPACE "custom-skills"))) {
     Assert-NoSkills $root
   }
-  Assert-Present (Join-Path $global ".claude\skills\my-own-skill\SKILL.md"), (Join-Path $env:HERMES_HOME "skills\my-own-skill\SKILL.md")
+  Assert-Present (Join-Path $global ".claude\skills\my-own-skill\SKILL.md"), (Join-Path $env:HERMES_HOME "skills\my-own-skill\SKILL.md"), (Join-Path $env:MUSE_WORKSPACE "custom-skills\my-own-skill\SKILL.md")
   Assert-Absent (Join-Path $global ".copilot\skills"), (Join-Path $env:KIRO_HOME "skills"), (Join-Path $xdgOpencode "skills")
   Assert-Present $claudeInstructions
   Assert-NoWorkflow $claudeInstructions
   $claudeText = Get-Content -LiteralPath $claudeInstructions -Raw
   if (-not $claudeText.Contains("Existing guidance`r`n")) { throw "User content or its line endings were not preserved." }
-  Assert-Absent (Join-Path $global ".copilot\copilot-instructions.md"), (Join-Path $env:KIRO_HOME "steering\solid-tdd-craft.md"), (Join-Path $xdgOpencode "AGENTS.md")
+  Assert-Absent (Join-Path $global ".copilot\copilot-instructions.md"), (Join-Path $env:KIRO_HOME "steering\solid-tdd-craft.md"), (Join-Path $xdgOpencode "AGENTS.md"), (Join-Path $global "AGENTS.md")
   Assert-Absent (Join-Path $global ".claude\commands\review.md"), (Join-Path $env:KIRO_HOME "steering\kiro-review.md")
   Assert-Present (Join-Path $xdgOpencode "commands\review.md")
   & $uninstaller -Scope Global -HomePath $global
@@ -82,7 +84,7 @@ try {
   [System.IO.File]::WriteAllText((Join-Path $project "notes.txt"), "keep me")
   & $installer -Target $project
   & $uninstaller -Target $project
-  foreach ($root in @(".claude\skills", ".github\skills", ".kiro\skills", ".hermes\skills", ".opencode\skills")) {
+  foreach ($root in @(".claude\skills", ".github\skills", ".kiro\skills", ".hermes\skills", ".opencode\skills", ".muse\skills")) {
     Assert-NoSkills (Join-Path $project $root)
     Assert-Absent (Join-Path $project $root)
   }
@@ -110,11 +112,18 @@ try {
   Assert-Present (Join-Path $selected ".github\skills\solid-tdd-craft\SKILL.md"), (Join-Path $selected "AGENTS.md")
   & $uninstaller -Target $selected -Harness copilot, opencode
   Assert-Absent (Join-Path $selected ".github\skills"), (Join-Path $selected ".github\copilot-instructions.md"), (Join-Path $selected "AGENTS.md"), (Join-Path $selected ".opencode\skills")
+  Assert-Present (Join-Path $selected ".muse\skills\solid-tdd-craft\SKILL.md")
+  & $uninstaller -Target $selected -Harness muse
+  Assert-Absent (Join-Path $selected ".muse\skills")
 
   & $installer -Scope Global -HomePath $global
   & $uninstaller -Scope Global -HomePath $global -Harness opencode
   Assert-Absent (Join-Path $xdgOpencode "skills"), (Join-Path $xdgOpencode "AGENTS.md")
-  Assert-Present (Join-Path $global ".copilot\skills\solid-tdd-craft\SKILL.md"), (Join-Path $env:KIRO_HOME "skills\solid-tdd-craft\SKILL.md"), (Join-Path $env:HERMES_HOME "skills\solid-tdd-craft\SKILL.md")
+  Assert-Present (Join-Path $global ".copilot\skills\solid-tdd-craft\SKILL.md"), (Join-Path $env:KIRO_HOME "skills\solid-tdd-craft\SKILL.md"), (Join-Path $env:HERMES_HOME "skills\solid-tdd-craft\SKILL.md"), (Join-Path $env:MUSE_WORKSPACE "custom-skills\solid-tdd-craft\SKILL.md"), (Join-Path $global "AGENTS.md")
+  & $uninstaller -Scope Global -HomePath $global -Harness muse
+  Assert-NoSkills (Join-Path $env:MUSE_WORKSPACE "custom-skills")
+  Assert-Absent (Join-Path $global "AGENTS.md")
+  Assert-Present (Join-Path $global ".copilot\skills\solid-tdd-craft\SKILL.md")
   & $uninstaller -Scope Global -HomePath $global
   Assert-Absent (Join-Path $global ".copilot\skills"), (Join-Path $env:KIRO_HOME "skills")
 
@@ -124,5 +133,6 @@ finally {
   if ($null -eq $originalXdgConfigHome) { Remove-Item Env:XDG_CONFIG_HOME -ErrorAction SilentlyContinue } else { $env:XDG_CONFIG_HOME = $originalXdgConfigHome }
   if ($null -eq $originalKiroHome) { Remove-Item Env:KIRO_HOME -ErrorAction SilentlyContinue } else { $env:KIRO_HOME = $originalKiroHome }
   if ($null -eq $originalHermesHome) { Remove-Item Env:HERMES_HOME -ErrorAction SilentlyContinue } else { $env:HERMES_HOME = $originalHermesHome }
+  if ($null -eq $originalMuseWorkspace) { Remove-Item Env:MUSE_WORKSPACE -ErrorAction SilentlyContinue } else { $env:MUSE_WORKSPACE = $originalMuseWorkspace }
   if (Test-Path $homePath) { Remove-Item -LiteralPath $homePath -Recurse -Force }
 }

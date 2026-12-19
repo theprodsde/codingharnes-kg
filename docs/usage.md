@@ -17,6 +17,7 @@ Skills are discovered from their descriptions and may activate automatically. To
 | Kiro | Type `/` and select a skill, such as `/database-production`; Kiro can also activate skills automatically from the request. |
 | OpenCode | Skills are advertised to the agent and loaded when relevant. Ask directly, for example: `Use the deployment skill to review this rollout plan.` |
 | Hermes Agent | Ask Hermes to use a named skill, for example: `Use database-production to review this migration.` Project skills require the [trust step](installation.md#install-for-a-project). |
+| Muse | Skills are discovered from `~/workspace/custom-skills/` and may activate when relevant; name one explicitly, for example: `Use the clean-code skill to review this module.` `~/AGENTS.md` and project `AGENTS.md` are always-on instructions. There is no separate commands directory; ask for a review by naming `code-review`. |
 
 Example request that works across harnesses:
 

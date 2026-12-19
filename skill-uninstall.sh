@@ -5,7 +5,7 @@ SRC="$(cd "$(dirname "$0")" && pwd)"
 SCOPE="project"
 TARGET="."
 
-HARNESS_NAMES="claude copilot kiro opencode hermes"
+HARNESS_NAMES="claude copilot kiro opencode hermes muse"
 HARNESSES=()
 POSITIONAL=()
 
@@ -64,7 +64,8 @@ else
   KIRO_HOME="${KIRO_HOME:-$HOME_PATH/.kiro}"
   HERMES_HOME="${HERMES_HOME:-$HOME_PATH/.hermes}"
   XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME_PATH/.config}"
-  for name in HOME_PATH KIRO_HOME HERMES_HOME XDG_CONFIG_HOME; do
+  MUSE_WORKSPACE="${MUSE_WORKSPACE:-$HOME_PATH/workspace}"
+  for name in HOME_PATH KIRO_HOME HERMES_HOME XDG_CONFIG_HOME MUSE_WORKSPACE; do
     case "${!name}" in
       /*) ;;
       *) echo "$name must be an absolute POSIX path (use /c/... in Git Bash)." >&2; exit 1 ;;
@@ -163,6 +164,10 @@ if [[ "$SCOPE" == "global" ]]; then
   if has_harness hermes; then
     remove_skills "$HERMES_HOME/skills"
   fi
+  if has_harness muse; then
+    remove_skills "$MUSE_WORKSPACE/custom-skills"
+    remove_lines "$HOME_PATH/AGENTS.md" "# Agent Instructions"
+  fi
   if has_harness opencode; then
     remove_skills "$XDG_CONFIG_HOME/opencode/skills"
     remove_lines "$XDG_CONFIG_HOME/opencode/AGENTS.md" "# Global Agent Instructions"
@@ -186,6 +191,10 @@ else
   fi
   if has_harness hermes; then
     remove_skills "$TARGET/.hermes/skills"
+  fi
+  if has_harness muse; then
+    remove_skills "$TARGET/.muse/skills"
+    remove_lines "$TARGET/AGENTS.md" "# Agent Instructions"
   fi
   if has_harness opencode; then
     remove_skills "$TARGET/.opencode/skills"

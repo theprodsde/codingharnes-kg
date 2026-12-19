@@ -4,6 +4,7 @@ $homePath = Join-Path ([System.IO.Path]::GetTempPath()) ([guid]::NewGuid().ToStr
 $originalKiroHome = $env:KIRO_HOME
 $originalHermesHome = $env:HERMES_HOME
 $originalXdgConfigHome = $env:XDG_CONFIG_HOME
+$originalMuseWorkspace = $env:MUSE_WORKSPACE
 
 function Assert-Exists([string]$Path) {
   if (-not (Test-Path -LiteralPath $Path)) {
@@ -53,6 +54,7 @@ try {
   Assert-SkillSet (Join-Path $project ".kiro\skills")
   Assert-SkillSet (Join-Path $project ".opencode\skills")
   Assert-SkillSet (Join-Path $project ".hermes\skills")
+  Assert-SkillSet (Join-Path $project ".muse\skills")
   Assert-Exists (Join-Path $project ".github\copilot-instructions.md")
   Assert-Exists (Join-Path $project ".claude\commands\review.md")
 
@@ -75,7 +77,19 @@ try {
 
   $global = Join-Path $homePath "user home"
   $env:XDG_CONFIG_HOME = Join-Path $global "custom config"
+  $env:MUSE_WORKSPACE = "relative-muse-workspace"
+  $rejectedRelativeMuseWorkspace = $false
+  try {
+    & $installer -Scope Global -HomePath $global
+  } catch {
+    $rejectedRelativeMuseWorkspace = $_.Exception.Message.Contains("MUSE_WORKSPACE must be an absolute path")
+  }
+  if (-not $rejectedRelativeMuseWorkspace) {
+    throw "Expected a relative MUSE_WORKSPACE to be rejected."
+  }
+  $env:MUSE_WORKSPACE = Join-Path $global "muse workspace"
   $env:HERMES_HOME = Join-Path $global ".hermes-profile"
+  $env:MUSE_WORKSPACE = Join-Path $global "muse workspace"
   $env:KIRO_HOME = "relative-kiro-home"
   $rejectedRelativeKiroHome = $false
   try {
@@ -124,6 +138,8 @@ try {
   Assert-SkillSet (Join-Path $global ".kiro\skills")
   Assert-SkillSet (Join-Path $env:XDG_CONFIG_HOME "opencode\skills")
   Assert-SkillSet (Join-Path $global ".hermes-profile\skills")
+  Assert-SkillSet (Join-Path $env:MUSE_WORKSPACE "custom-skills")
+  Assert-Workflow (Join-Path $global "AGENTS.md")
   Assert-Contains $claudeInstructions "Existing personal guidance"
   Assert-Contains $claudeInstructions "solid-tdd-craft"
   Assert-Exists (Join-Path $global ".copilot\copilot-instructions.md")
@@ -136,7 +152,7 @@ try {
   if ($instructionCount -ne 1) {
     throw "Expected a single global instruction entry after repeated installation."
   }
-  foreach ($path in @($claudeInstructions, (Join-Path $global ".copilot\copilot-instructions.md"), (Join-Path $global ".kiro\steering\solid-tdd-craft.md"), (Join-Path $env:XDG_CONFIG_HOME "opencode\AGENTS.md"))) {
+  foreach ($path in @($claudeInstructions, (Join-Path $global ".copilot\copilot-instructions.md"), (Join-Path $global ".kiro\steering\solid-tdd-craft.md"), (Join-Path $env:XDG_CONFIG_HOME "opencode\AGENTS.md"), (Join-Path $global "AGENTS.md"))) {
     Assert-Workflow $path
   }
 
@@ -149,11 +165,13 @@ try {
   }
   if (-not $rejectedRelativeConfig) { throw "Expected a relative XDG_CONFIG_HOME to be rejected." }
 
-  Remove-Item Env:KIRO_HOME, Env:HERMES_HOME, Env:XDG_CONFIG_HOME -ErrorAction SilentlyContinue
+  Remove-Item Env:KIRO_HOME, Env:HERMES_HOME, Env:XDG_CONFIG_HOME, Env:MUSE_WORKSPACE -ErrorAction SilentlyContinue
   & $installer -Scope Global -HomePath (Join-Path $homePath "defaults")
   Assert-SkillSet (Join-Path $homePath "defaults\.config\opencode\skills")
   Assert-SkillSet (Join-Path $homePath "defaults\.kiro\skills")
   Assert-SkillSet (Join-Path $homePath "defaults\.hermes\skills")
+  Assert-SkillSet (Join-Path $homePath "defaults\workspace\custom-skills")
+  Assert-Workflow (Join-Path $homePath "defaults\AGENTS.md")
 
   # Harness selection: only the named harnesses are installed; no selection installs all.
   $selected = Join-Path $homePath "selected project"
@@ -161,7 +179,7 @@ try {
   & $installer -Target $selected -Harness kiro
   Assert-SkillSet (Join-Path $selected ".kiro\skills")
   Assert-Exists (Join-Path $selected ".kiro\steering\craft.md")
-  foreach ($name in @(".claude", ".github", ".hermes", ".opencode", "CLAUDE.md", "AGENTS.md")) {
+  foreach ($name in @(".claude", ".github", ".hermes", ".opencode", ".muse", "CLAUDE.md", "AGENTS.md")) {
     if (Test-Path -LiteralPath (Join-Path $selected $name)) { throw "Unexpected $name after selecting kiro." }
   }
   & $installer -Target $selected -Harness claude, hermes
@@ -173,8 +191,24 @@ try {
   $selectedHome = Join-Path $homePath "selected-home"
   & $installer -Scope Global -HomePath $selectedHome -Harness copilot
   Assert-SkillSet (Join-Path $selectedHome ".copilot\skills")
-  foreach ($name in @(".claude", ".kiro", ".hermes", ".config")) {
+  foreach ($name in @(".claude", ".kiro", ".hermes", ".config", "workspace", "AGENTS.md")) {
     if (Test-Path -LiteralPath (Join-Path $selectedHome $name)) { throw "Unexpected $name after selecting copilot." }
+  }
+
+  $museSelected = Join-Path $homePath "muse project"
+  New-Item -ItemType Directory -Force -Path $museSelected | Out-Null
+  & $installer -Target $museSelected -Harness muse
+  Assert-SkillSet (Join-Path $museSelected ".muse\skills")
+  Assert-Workflow (Join-Path $museSelected "AGENTS.md")
+  foreach ($name in @(".claude", ".github", ".kiro", ".hermes", ".opencode", "CLAUDE.md")) {
+    if (Test-Path -LiteralPath (Join-Path $museSelected $name)) { throw "Unexpected $name after selecting muse." }
+  }
+  $museHome = Join-Path $homePath "muse-home"
+  & $installer -Scope Global -HomePath $museHome -Harness muse
+  Assert-SkillSet (Join-Path $museHome "workspace\custom-skills")
+  Assert-Workflow (Join-Path $museHome "AGENTS.md")
+  foreach ($name in @(".claude", ".copilot", ".kiro", ".hermes", ".config")) {
+    if (Test-Path -LiteralPath (Join-Path $museHome $name)) { throw "Unexpected $name after selecting muse globally." }
   }
 
   $rejectedHarness = $false
@@ -199,6 +233,11 @@ finally {
     Remove-Item Env:HERMES_HOME -ErrorAction SilentlyContinue
   } else {
     $env:HERMES_HOME = $originalHermesHome
+  }
+  if ($null -eq $originalMuseWorkspace) {
+    Remove-Item Env:MUSE_WORKSPACE -ErrorAction SilentlyContinue
+  } else {
+    $env:MUSE_WORKSPACE = $originalMuseWorkspace
   }
   if (Test-Path $homePath) {
     Remove-Item -LiteralPath $homePath -Recurse -Force

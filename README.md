@@ -34,7 +34,7 @@ Prefer a download? Get the `.zip` or `.tar.gz` from the [latest release](https:/
 
 Then start a new session in your harness. Matching skill and review-command files are overwritten, so review existing files first. See [Installation](docs/installation.md) for prerequisites, paths, and overrides.
 
-**Choose harnesses.** By default the installers cover all five harnesses. To limit a run, name them with --harness (Bash, comma-separated or repeated) or -Harness (PowerShell): `claude`, `copilot`, `kiro`, `opencode`, `hermes`.
+**Choose harnesses.** By default the installers cover all six harnesses. To limit a run, name them with --harness (Bash, comma-separated or repeated) or -Harness (PowerShell): `claude`, `copilot`, `kiro`, `opencode`, `hermes`, `muse`.
 
 ```powershell
 .\skill-install.ps1 -Target . -Harness kiro, claude
@@ -56,6 +56,7 @@ Then start a new session in your harness. Matching skill and review-command file
 | Kiro | .kiro/skills/ | ~/.kiro/skills/ |
 | OpenCode | .opencode/skills/ | ~/.config/opencode/skills/ |
 | Hermes Agent | .hermes/skills/ (requires hermes skills trust) | ~/.hermes/skills/ |
+| Muse | .muse/skills/ | ~/workspace/custom-skills/ |
 
 ## Skills
 | Skill | What it covers / when to use it |
