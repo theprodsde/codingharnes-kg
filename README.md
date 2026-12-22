@@ -34,6 +34,8 @@ Prefer a download? Get the `.zip` or `.tar.gz` from the [latest release](https:/
 
 Then start a new session in your harness. Matching skill and review-command files are overwritten, so review existing files first. See [Installation](docs/installation.md) for prerequisites, paths, and overrides.
 
+Skills not showing up after installing? See [Troubleshooting](docs/usage.md#troubleshooting).
+
 **Choose harnesses.** By default the installers cover all six harnesses. To limit a run, name them with --harness (Bash, comma-separated or repeated) or -Harness (PowerShell): `claude`, `copilot`, `kiro`, `opencode`, `hermes`, `muse`.
 
 ```powershell
