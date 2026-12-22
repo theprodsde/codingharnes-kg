@@ -150,7 +150,7 @@ mkdir -p "$SEL"
 bash "$INSTALLER" --project "$SEL" --harness kiro >/dev/null
 assert_skill_set "$SEL/.kiro/skills"
 assert_paths "$SEL" .kiro/steering/craft.md .kiro/steering/kiro-review.md
-absent "$SEL" .claude .github .hermes .opencode .muse CLAUDE.md AGENTS.md
+absent "$SEL" .claude .github .hermes .opencode .muse .agents .gemini .windsurf .cline .cursor CLAUDE.md AGENTS.md GEMINI.md
 bash "$INSTALLER" --harness=claude,hermes "$SEL" >/dev/null
 bash "$INSTALLER" "$SEL" --harness opencode >/dev/null
 assert_skill_set "$SEL/.claude/skills"
@@ -163,7 +163,7 @@ GSEL="$TEMP_HOME/selected-home"
 env -u KIRO_HOME -u HERMES_HOME -u XDG_CONFIG_HOME -u MUSE_WORKSPACE HOME="$GSEL" bash "$INSTALLER" --global --harness copilot >/dev/null
 assert_skill_set "$GSEL/.copilot/skills"
 assert_paths "$GSEL" .copilot/copilot-instructions.md
-absent "$GSEL" .claude .kiro .hermes .config workspace AGENTS.md
+absent "$GSEL" .claude .kiro .hermes .config workspace .agents .gemini .codeium .cline .cursor AGENTS.md
 
 # Muse alone: project skills + AGENTS.md; global custom-skills + ~/AGENTS.md.
 MSEL="$TEMP_HOME/muse project"
@@ -171,16 +171,136 @@ mkdir -p "$MSEL"
 bash "$INSTALLER" --project "$MSEL" --harness muse >/dev/null
 assert_skill_set "$MSEL/.muse/skills"
 assert_workflow "$MSEL/AGENTS.md"
-absent "$MSEL" .claude .github .kiro .hermes .opencode CLAUDE.md
+absent "$MSEL" .claude .github .kiro .hermes .opencode .agents .gemini .windsurf .cline .cursor CLAUDE.md GEMINI.md
 MGSEL="$TEMP_HOME/muse-home"
 env -u MUSE_WORKSPACE HOME="$MGSEL" bash "$INSTALLER" --global --harness muse >/dev/null
 assert_skill_set "$MGSEL/workspace/custom-skills"
 assert_workflow "$MGSEL/AGENTS.md"
-absent "$MGSEL" .claude .copilot .kiro .hermes .config
+absent "$MGSEL" .claude .copilot .kiro .hermes .config .agents .gemini .codeium .cline .cursor
+
+# New harnesses: Codex, Gemini CLI, Windsurf, Cline, Cursor (grok is an alias for cursor).
+NEW="$TEMP_HOME/new-harnesses project"
+mkdir -p "$NEW"
+bash "$INSTALLER" --project "$NEW" >/dev/null
+for root in .agents/skills .gemini/skills .windsurf/skills .cline/skills .cursor/skills; do
+  assert_skill_set "$NEW/$root"
+done
+assert_workflow "$NEW/AGENTS.md"
+assert_workflow "$NEW/GEMINI.md"
+assert_paths "$NEW" .agents/skills/.codingharnes-kg-codex .agents/skills/.codingharnes-kg-gemini
+
+CODEX="$TEMP_HOME/codex-only"; mkdir -p "$CODEX"
+bash "$INSTALLER" --project "$CODEX" --harness codex >/dev/null
+assert_skill_set "$CODEX/.agents/skills"
+assert_workflow "$CODEX/AGENTS.md"
+absent "$CODEX" .gemini .windsurf .cline .cursor .claude GEMINI.md
+
+GEM="$TEMP_HOME/gemini-only"; mkdir -p "$GEM"
+bash "$INSTALLER" --project "$GEM" --harness gemini >/dev/null
+assert_skill_set "$GEM/.gemini/skills"
+assert_skill_set "$GEM/.agents/skills"
+assert_workflow "$GEM/GEMINI.md"
+absent "$GEM" .windsurf .cline .cursor .claude AGENTS.md
+
+for pair in "windsurf .windsurf/skills" "cline .cline/skills" "cursor .cursor/skills" "grok .cursor/skills"; do
+  set -- $pair
+  ONE="$TEMP_HOME/$1-only"; mkdir -p "$ONE"
+  bash "$INSTALLER" --project "$ONE" --harness "$1" >/dev/null
+  assert_skill_set "$ONE/$2"
+done
+assert_workflow "$TEMP_HOME/cursor-only/AGENTS.md"
+assert_workflow "$TEMP_HOME/grok-only/AGENTS.md"
+absent "$TEMP_HOME/windsurf-only" .agents .gemini .cline .cursor AGENTS.md GEMINI.md
+absent "$TEMP_HOME/cline-only" .agents .gemini .windsurf .cursor AGENTS.md GEMINI.md
+
+NG="$TEMP_HOME/new-global"
+env -u KIRO_HOME -u HERMES_HOME -u XDG_CONFIG_HOME -u MUSE_WORKSPACE HOME="$NG" bash "$INSTALLER" --global >/dev/null
+assert_skill_set "$NG/.agents/skills"
+assert_skill_set "$NG/.gemini/skills"
+assert_skill_set "$NG/.codeium/windsurf/skills"
+assert_skill_set "$NG/.cline/skills"
+assert_skill_set "$NG/.cursor/skills"
+assert_workflow "$NG/.gemini/GEMINI.md"
+assert_paths "$NG" .agents/skills/.codingharnes-kg-codex .agents/skills/.codingharnes-kg-gemini
+
+for pair in "codex .agents/skills" "windsurf .codeium/windsurf/skills" "cline .cline/skills" "cursor .cursor/skills" "grok .cursor/skills"; do
+  set -- $pair
+  GH="$TEMP_HOME/global-$1"
+  env -u KIRO_HOME -u HERMES_HOME -u XDG_CONFIG_HOME -u MUSE_WORKSPACE HOME="$GH" bash "$INSTALLER" --global --harness "$1" >/dev/null
+  assert_skill_set "$GH/$2"
+done
+absent "$TEMP_HOME/global-codex" .gemini .codeium .cline .cursor
+absent "$TEMP_HOME/global-windsurf" .agents .gemini .cline .cursor
+GG="$TEMP_HOME/global-gemini"
+env -u KIRO_HOME -u HERMES_HOME -u XDG_CONFIG_HOME -u MUSE_WORKSPACE HOME="$GG" bash "$INSTALLER" --global --harness gemini >/dev/null
+assert_skill_set "$GG/.gemini/skills"
+assert_skill_set "$GG/.agents/skills"
+assert_workflow "$GG/.gemini/GEMINI.md"
+absent "$GG" .codeium .cline .cursor
 
 if bash "$INSTALLER" --project "$TEMP_HOME/bad-harness" --harness bogus >/dev/null 2>&1; then
   echo "Expected an unknown harness to be rejected." >&2; exit 1
 fi
+# New harnesses: Codex, Gemini CLI, Windsurf, Cline, Cursor (grok is an alias for cursor).
+NEW="$TEMP_HOME/new-harnesses project"
+mkdir -p "$NEW"
+bash "$INSTALLER" --project "$NEW" >/dev/null
+for root in .agents/skills .gemini/skills .windsurf/skills .cline/skills .cursor/skills; do
+  assert_skill_set "$NEW/$root"
+done
+assert_workflow "$NEW/AGENTS.md"
+assert_workflow "$NEW/GEMINI.md"
+assert_paths "$NEW" .agents/skills/.codingharnes-kg-codex .agents/skills/.codingharnes-kg-gemini
+
+CODEX="$TEMP_HOME/codex-only"; mkdir -p "$CODEX"
+bash "$INSTALLER" --project "$CODEX" --harness codex >/dev/null
+assert_skill_set "$CODEX/.agents/skills"
+assert_workflow "$CODEX/AGENTS.md"
+absent "$CODEX" .gemini .windsurf .cline .cursor .claude GEMINI.md
+
+GEM="$TEMP_HOME/gemini-only"; mkdir -p "$GEM"
+bash "$INSTALLER" --project "$GEM" --harness gemini >/dev/null
+assert_skill_set "$GEM/.gemini/skills"
+assert_skill_set "$GEM/.agents/skills"
+assert_workflow "$GEM/GEMINI.md"
+absent "$GEM" .windsurf .cline .cursor .claude AGENTS.md
+
+for pair in "windsurf .windsurf/skills" "cline .cline/skills" "cursor .cursor/skills" "grok .cursor/skills"; do
+  set -- $pair
+  ONE="$TEMP_HOME/$1-only"; mkdir -p "$ONE"
+  bash "$INSTALLER" --project "$ONE" --harness "$1" >/dev/null
+  assert_skill_set "$ONE/$2"
+done
+assert_workflow "$TEMP_HOME/cursor-only/AGENTS.md"
+assert_workflow "$TEMP_HOME/grok-only/AGENTS.md"
+absent "$TEMP_HOME/windsurf-only" .agents .gemini .cline .cursor AGENTS.md GEMINI.md
+absent "$TEMP_HOME/cline-only" .agents .gemini .windsurf .cursor AGENTS.md GEMINI.md
+
+NG="$TEMP_HOME/new-global"
+env -u KIRO_HOME -u HERMES_HOME -u XDG_CONFIG_HOME -u MUSE_WORKSPACE HOME="$NG" bash "$INSTALLER" --global >/dev/null
+assert_skill_set "$NG/.agents/skills"
+assert_skill_set "$NG/.gemini/skills"
+assert_skill_set "$NG/.codeium/windsurf/skills"
+assert_skill_set "$NG/.cline/skills"
+assert_skill_set "$NG/.cursor/skills"
+assert_workflow "$NG/.gemini/GEMINI.md"
+assert_paths "$NG" .agents/skills/.codingharnes-kg-codex .agents/skills/.codingharnes-kg-gemini
+
+for pair in "codex .agents/skills" "windsurf .codeium/windsurf/skills" "cline .cline/skills" "cursor .cursor/skills" "grok .cursor/skills"; do
+  set -- $pair
+  GH="$TEMP_HOME/global-$1"
+  env -u KIRO_HOME -u HERMES_HOME -u XDG_CONFIG_HOME -u MUSE_WORKSPACE HOME="$GH" bash "$INSTALLER" --global --harness "$1" >/dev/null
+  assert_skill_set "$GH/$2"
+done
+absent "$TEMP_HOME/global-codex" .gemini .codeium .cline .cursor
+absent "$TEMP_HOME/global-windsurf" .agents .gemini .cline .cursor
+GG="$TEMP_HOME/global-gemini"
+env -u KIRO_HOME -u HERMES_HOME -u XDG_CONFIG_HOME -u MUSE_WORKSPACE HOME="$GG" bash "$INSTALLER" --global --harness gemini >/dev/null
+assert_skill_set "$GG/.gemini/skills"
+assert_skill_set "$GG/.agents/skills"
+assert_workflow "$GG/.gemini/GEMINI.md"
+absent "$GG" .codeium .cline .cursor
+
 if bash "$INSTALLER" --project "$TEMP_HOME/bad-harness" --harness >/dev/null 2>&1; then
   echo "Expected a missing harness name to be rejected." >&2; exit 1
 fi

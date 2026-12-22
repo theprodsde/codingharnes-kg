@@ -6,7 +6,7 @@ param(
   [string]$Target = ".",
   [ValidateNotNullOrEmpty()]
   [string]$HomePath = $HOME,
-  [ValidateSet("claude", "copilot", "kiro", "opencode", "hermes", "muse")]
+  [ValidateSet("claude", "copilot", "kiro", "opencode", "hermes", "muse", "codex", "gemini", "windsurf", "cline", "cursor", "grok")]
   [string[]]$Harness = @()
 )
 
@@ -39,6 +39,8 @@ $workflowLines = @(Get-Content -LiteralPath (Join-Path $src "skills\solid-tdd-cr
 if (-not ($workflowLines -match '\S')) { throw "Required engineering workflow is empty." }
 
 function Test-Harness([string]$Name) {
+  # grok is an alias for the cursor harness (same .cursor/skills directory).
+  if ($Name -eq "cursor" -and $Harness -contains "grok") { return $true }
   return ($Harness.Count -eq 0 -or $Harness -contains $Name)
 }
 
@@ -48,6 +50,13 @@ function Copy-Skills([string]$SkillsRoot) {
     Copy-Item -LiteralPath $_.FullName -Destination $SkillsRoot -Recurse -Force
   }
   Write-Host "Skills -> $SkillsRoot"
+}
+
+# Codex and Gemini share .agents/skills. Record each owner so uninstalling one
+# shared harness does not delete the skills the other still uses.
+function Copy-SharedSkills([string]$SkillsRoot, [string]$HarnessName) {
+  Copy-Skills $SkillsRoot
+  [System.IO.File]::WriteAllText((Join-Path $SkillsRoot ".codingharnes-kg-$HarnessName"), "$HarnessName`n", (New-Object System.Text.UTF8Encoding($false)))
 }
 
 function Add-Line([string]$Path, [string]$Header) {
@@ -96,6 +105,23 @@ if ($Scope -eq "Global") {
     Add-Line (Join-Path $opencodeHome "AGENTS.md") "# Global Agent Instructions"
     Copy-Command "opencode-review.md" (Join-Path $opencodeHome "commands\review.md")
   }
+  if (Test-Harness "codex") {
+    Copy-SharedSkills (Join-Path $HomePath ".agents\skills") "codex"
+  }
+  if (Test-Harness "gemini") {
+    Copy-Skills (Join-Path $HomePath ".gemini\skills")
+    Copy-SharedSkills (Join-Path $HomePath ".agents\skills") "gemini"
+    Add-Line (Join-Path $HomePath ".gemini\GEMINI.md") "# Gemini Instructions"
+  }
+  if (Test-Harness "windsurf") {
+    Copy-Skills (Join-Path $HomePath ".codeium\windsurf\skills")
+  }
+  if (Test-Harness "cline") {
+    Copy-Skills (Join-Path $HomePath ".cline\skills")
+  }
+  if (Test-Harness "cursor") {
+    Copy-Skills (Join-Path $HomePath ".cursor\skills")
+  }
 } else {
   if (Test-Harness "claude") {
     Copy-Skills (Join-Path $Target ".claude\skills")
@@ -123,5 +149,24 @@ if ($Scope -eq "Global") {
     Copy-Skills (Join-Path $Target ".opencode\skills")
     Add-Line (Join-Path $Target "AGENTS.md") "# Agent Instructions"
     Copy-Command "opencode-review.md" (Join-Path $Target ".opencode\commands\review.md")
+  }
+  if (Test-Harness "codex") {
+    Copy-SharedSkills (Join-Path $Target ".agents\skills") "codex"
+    Add-Line (Join-Path $Target "AGENTS.md") "# Agent Instructions"
+  }
+  if (Test-Harness "gemini") {
+    Copy-Skills (Join-Path $Target ".gemini\skills")
+    Copy-SharedSkills (Join-Path $Target ".agents\skills") "gemini"
+    Add-Line (Join-Path $Target "GEMINI.md") "# Gemini Instructions"
+  }
+  if (Test-Harness "windsurf") {
+    Copy-Skills (Join-Path $Target ".windsurf\skills")
+  }
+  if (Test-Harness "cline") {
+    Copy-Skills (Join-Path $Target ".cline\skills")
+  }
+  if (Test-Harness "cursor") {
+    Copy-Skills (Join-Path $Target ".cursor\skills")
+    Add-Line (Join-Path $Target "AGENTS.md") "# Agent Instructions"
   }
 }

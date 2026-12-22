@@ -55,6 +55,11 @@ Initial cross-harness status (no behavioral tests have been executed):
 | OpenCode | Not verified | Not verified | Not verified | Pending |
 | Hermes Agent | Not verified | Not verified | Not verified | Pending; record project trust state |
 | Muse | Not verified | Not verified | Not verified | Skill folder format (`<name>/SKILL.md` in `~/workspace/custom-skills/`) matches Muse custom-skill discovery; native activation not verified |
+| Muse | Not verified | Not verified | Not verified | Pending; installer writes `.agents/skills/` |
+| Gemini CLI | Not verified | Not verified | Not verified | Pending; installer writes `.gemini/skills/` and shared `.agents/skills/` |
+| Windsurf | Not verified | Not verified | Not verified | Pending; installer writes `.windsurf/skills/` / `~/.codeium/windsurf/skills/` |
+| Cline | Not verified | Not verified | Not verified | Pending; installer writes `.cline/skills/` |
+| Cursor / Grok | Not verified | Not verified | Not verified | Pending; one harness, `.cursor/skills/`, `grok` alias |
 
 Update this summary only from recorded scenario results. Evidence should include scenario, harness/version/model, OS, scope, skill source/version, loading mode, expected and actual behavior, command/transcript reference, result, and follow-up. Repeat after relevant harness/model/skill changes; one successful run does not establish future reliability.
 

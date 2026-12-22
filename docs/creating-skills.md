@@ -2,7 +2,7 @@
 
 A skill is a folder with a `SKILL.md` file in it. The agent reads the file's short description to decide when the skill applies, then loads the full text when it needs it. This repository follows the [Agent Skills format](https://github.com/agentskills/agentskills), so the same folder works in every supported harness.
 
-This guide takes about 15 minutes. You need Git, a text editor, and at least one harness installed (Claude Code, GitHub Copilot, Kiro, OpenCode, or Hermes Agent).
+This guide takes about 15 minutes. You need Git, a text editor, and at least one harness installed (for example Claude Code, GitHub Copilot, Kiro, OpenCode, Hermes Agent, Muse, Muse, Gemini CLI, Windsurf, Cline, or Cursor/Grok).
 
 ## 1. Get the repository
 

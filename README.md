@@ -4,7 +4,7 @@
 [![Latest release](https://img.shields.io/github/v/release/theprodsde/codingharnes-kg)](https://github.com/theprodsde/codingharnes-kg/releases/latest)
 [![good first issues](https://img.shields.io/github/issues/theprodsde/codingharnes-kg/good%20first%20issue)](https://github.com/theprodsde/codingharnes-kg/labels/good%20first%20issue)
 
-Portable Agent Skills for test-first engineering, architecture, frontend and backend development, code review, deployment, and production readiness. Install them per project or across your user profile for Claude Code, GitHub Copilot, Kiro, OpenCode, and Hermes Agent.
+Portable Agent Skills for test-first engineering, architecture, frontend and backend development, code review, deployment, and production readiness. Install them per project or across your user profile for Claude Code, GitHub Copilot, Kiro, OpenCode, Hermes Agent, Muse, Muse, Gemini CLI, Windsurf, Cline, and Cursor/Grok.
 
 ## Quick start
 
@@ -36,7 +36,7 @@ Then start a new session in your harness. Matching skill and review-command file
 
 Skills not showing up after installing? See [Troubleshooting](docs/usage.md#troubleshooting).
 
-**Choose harnesses.** By default the installers cover all six harnesses. To limit a run, name them with --harness (Bash, comma-separated or repeated) or -Harness (PowerShell): `claude`, `copilot`, `kiro`, `opencode`, `hermes`, `muse`.
+**Choose harnesses.** By default the installers cover all eleven harnesses. To limit a run, name them with --harness (Bash, comma-separated or repeated) or -Harness (PowerShell): `claude`, `copilot`, `kiro`, `opencode`, `hermes`, `muse`, `codex`, `gemini`, `windsurf`, `cline`, `cursor` (`grok` is an alias for `cursor`).
 
 ```powershell
 .\skill-install.ps1 -Target . -Harness kiro, claude
@@ -59,6 +59,11 @@ Skills not showing up after installing? See [Troubleshooting](docs/usage.md#trou
 | OpenCode | .opencode/skills/ | ~/.config/opencode/skills/ |
 | Hermes Agent | .hermes/skills/ (requires hermes skills trust) | ~/.hermes/skills/ |
 | Muse | .muse/skills/ | ~/workspace/custom-skills/ |
+| Muse | .agents/skills/ | ~/.agents/skills/ |
+| Gemini CLI | .gemini/skills/ and .agents/skills/ | ~/.gemini/skills/ and ~/.agents/skills/ |
+| Windsurf | .windsurf/skills/ | ~/.codeium/windsurf/skills/ |
+| Cline | .cline/skills/ | ~/.cline/skills/ |
+| Cursor / Grok | .cursor/skills/ | ~/.cursor/skills/ |
 
 ## Skills
 | Skill | What it covers / when to use it |

@@ -6,7 +6,7 @@ param(
   [string]$Target = ".",
   [ValidateNotNullOrEmpty()]
   [string]$HomePath = $HOME,
-  [ValidateSet("claude", "copilot", "kiro", "opencode", "hermes", "muse")]
+  [ValidateSet("claude", "copilot", "kiro", "opencode", "hermes", "muse", "codex", "gemini", "windsurf", "cline", "cursor", "grok")]
   [string[]]$Harness = @()
 )
 
@@ -45,6 +45,8 @@ foreach ($line in $workflowLines) {
 $skillNames = @(Get-ChildItem -LiteralPath (Join-Path $src "skills") -Directory | ForEach-Object { $_.Name })
 
 function Test-Harness([string]$Name) {
+  # grok is an alias for the cursor harness (same .cursor/skills directory).
+  if ($Name -eq "cursor" -and $Harness -contains "grok") { return $true }
   return ($Harness.Count -eq 0 -or $Harness -contains $Name)
 }
 
@@ -58,6 +60,25 @@ function Remove-Skills([string]$SkillsRoot) {
     Remove-Item -LiteralPath $SkillsRoot -Force
   }
   Write-Host "Skills <- $SkillsRoot"
+}
+
+# Shared .agents/skills (Codex + Gemini): drop the selected owners' markers first.
+# Shipped skills are removed only when no shared owner remains, so uninstalling
+# one harness never deletes skills another harness still uses. User skills are
+# always kept by Remove-Skills. Installs predating markers have none and are
+# removed as before.
+function Remove-SharedSkills([string]$SkillsRoot) {
+  foreach ($name in @("codex", "gemini")) {
+    if (Test-Harness $name) {
+      $marker = Join-Path $SkillsRoot ".codingharnes-kg-$name"
+      if (Test-Path -LiteralPath $marker) { Remove-Item -LiteralPath $marker -Force }
+    }
+  }
+  if ((Test-Path -LiteralPath $SkillsRoot) -and (Get-ChildItem -LiteralPath $SkillsRoot -Force -Filter ".codingharnes-kg-*" | Select-Object -First 1)) {
+    Write-Host "Skills kept (shared .agents/skills still used by another harness) -> $SkillsRoot"
+    return
+  }
+  Remove-Skills $SkillsRoot
 }
 
 # Reverses Add-Line: drops each workflow line (and the blank line the installer put before it).
@@ -136,6 +157,22 @@ if ($Scope -eq "Global") {
     Remove-Lines (Join-Path $opencodeHome "AGENTS.md") "# Global Agent Instructions"
     Remove-Command "opencode-review.md" (Join-Path $opencodeHome "commands\review.md")
   }
+  if ((Test-Harness "codex") -or (Test-Harness "gemini")) {
+    Remove-SharedSkills (Join-Path $HomePath ".agents\skills")
+  }
+  if (Test-Harness "gemini") {
+    Remove-Skills (Join-Path $HomePath ".gemini\skills")
+    Remove-Lines (Join-Path $HomePath ".gemini\GEMINI.md") "# Gemini Instructions"
+  }
+  if (Test-Harness "windsurf") {
+    Remove-Skills (Join-Path $HomePath ".codeium\windsurf\skills")
+  }
+  if (Test-Harness "cline") {
+    Remove-Skills (Join-Path $HomePath ".cline\skills")
+  }
+  if (Test-Harness "cursor") {
+    Remove-Skills (Join-Path $HomePath ".cursor\skills")
+  }
 } else {
   if (Test-Harness "claude") {
     Remove-Skills (Join-Path $Target ".claude\skills")
@@ -163,5 +200,25 @@ if ($Scope -eq "Global") {
     Remove-Skills (Join-Path $Target ".opencode\skills")
     Remove-Lines (Join-Path $Target "AGENTS.md") "# Agent Instructions"
     Remove-Command "opencode-review.md" (Join-Path $Target ".opencode\commands\review.md")
+  }
+  if ((Test-Harness "codex") -or (Test-Harness "gemini")) {
+    Remove-SharedSkills (Join-Path $Target ".agents\skills")
+  }
+  if (Test-Harness "codex") {
+    Remove-Lines (Join-Path $Target "AGENTS.md") "# Agent Instructions"
+  }
+  if (Test-Harness "gemini") {
+    Remove-Skills (Join-Path $Target ".gemini\skills")
+    Remove-Lines (Join-Path $Target "GEMINI.md") "# Gemini Instructions"
+  }
+  if (Test-Harness "windsurf") {
+    Remove-Skills (Join-Path $Target ".windsurf\skills")
+  }
+  if (Test-Harness "cline") {
+    Remove-Skills (Join-Path $Target ".cline\skills")
+  }
+  if (Test-Harness "cursor") {
+    Remove-Skills (Join-Path $Target ".cursor\skills")
+    Remove-Lines (Join-Path $Target "AGENTS.md") "# Agent Instructions"
   }
 }

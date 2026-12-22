@@ -61,11 +61,11 @@ try {
   Add-Content -LiteralPath (Join-Path $xdgOpencode "commands\review.md") -Value "customized"
 
   & $uninstaller -Scope Global -HomePath $global
-  foreach ($root in @((Join-Path $global ".claude\skills"), (Join-Path $global ".copilot\skills"), (Join-Path $env:KIRO_HOME "skills"), (Join-Path $env:HERMES_HOME "skills"), (Join-Path $xdgOpencode "skills"), (Join-Path $env:MUSE_WORKSPACE "custom-skills"))) {
+  foreach ($root in @((Join-Path $global ".claude\skills"), (Join-Path $global ".copilot\skills"), (Join-Path $env:KIRO_HOME "skills"), (Join-Path $env:HERMES_HOME "skills"), (Join-Path $xdgOpencode "skills"), (Join-Path $env:MUSE_WORKSPACE "custom-skills"), (Join-Path $global ".agents\skills"), (Join-Path $global ".gemini\skills"), (Join-Path $global ".codeium\windsurf\skills"), (Join-Path $global ".cline\skills"), (Join-Path $global ".cursor\skills"))) {
     Assert-NoSkills $root
   }
   Assert-Present (Join-Path $global ".claude\skills\my-own-skill\SKILL.md"), (Join-Path $env:HERMES_HOME "skills\my-own-skill\SKILL.md"), (Join-Path $env:MUSE_WORKSPACE "custom-skills\my-own-skill\SKILL.md")
-  Assert-Absent (Join-Path $global ".copilot\skills"), (Join-Path $env:KIRO_HOME "skills"), (Join-Path $xdgOpencode "skills")
+  Assert-Absent (Join-Path $global ".copilot\skills"), (Join-Path $env:KIRO_HOME "skills"), (Join-Path $xdgOpencode "skills"), (Join-Path $global ".agents\skills"), (Join-Path $global ".gemini\skills"), (Join-Path $global ".gemini\GEMINI.md"), (Join-Path $global ".codeium\windsurf\skills"), (Join-Path $global ".cline\skills"), (Join-Path $global ".cursor\skills")
   Assert-Present $claudeInstructions
   Assert-NoWorkflow $claudeInstructions
   $claudeText = Get-Content -LiteralPath $claudeInstructions -Raw
@@ -84,14 +84,14 @@ try {
   [System.IO.File]::WriteAllText((Join-Path $project "notes.txt"), "keep me")
   & $installer -Target $project
   & $uninstaller -Target $project
-  foreach ($root in @(".claude\skills", ".github\skills", ".kiro\skills", ".hermes\skills", ".opencode\skills", ".muse\skills")) {
+  foreach ($root in @(".claude\skills", ".github\skills", ".kiro\skills", ".hermes\skills", ".opencode\skills", ".muse\skills", ".agents\skills", ".gemini\skills", ".windsurf\skills", ".cline\skills", ".cursor\skills")) {
     Assert-NoSkills (Join-Path $project $root)
     Assert-Absent (Join-Path $project $root)
   }
   Assert-Present (Join-Path $project "AGENTS.md"), (Join-Path $project "notes.txt"), (Join-Path $project ".github\copilot-instructions.md")
   if ((Get-Item -LiteralPath (Join-Path $project "AGENTS.md")).Length -ne 0) { throw "AGENTS.md should be empty again." }
   if ((Get-Content -LiteralPath (Join-Path $project ".github\copilot-instructions.md") -Raw).Trim() -ne "Team rules") { throw "Team rules were not preserved." }
-  Assert-Absent (Join-Path $project "CLAUDE.md"), (Join-Path $project ".kiro\steering\craft.md"), (Join-Path $project ".claude\commands\review.md"), (Join-Path $project ".github\prompts\review.prompt.md"), (Join-Path $project ".opencode\commands\review.md"), (Join-Path $project ".kiro\steering\kiro-review.md")
+  Assert-Absent (Join-Path $project "CLAUDE.md"), (Join-Path $project "GEMINI.md"), (Join-Path $project ".kiro\steering\craft.md"), (Join-Path $project ".claude\commands\review.md"), (Join-Path $project ".github\prompts\review.prompt.md"), (Join-Path $project ".opencode\commands\review.md"), (Join-Path $project ".kiro\steering\kiro-review.md")
 
   # Current-directory default.
   $current = Join-Path $homePath "current project"
@@ -126,6 +126,36 @@ try {
   Assert-Present (Join-Path $global ".copilot\skills\solid-tdd-craft\SKILL.md")
   & $uninstaller -Scope Global -HomePath $global
   Assert-Absent (Join-Path $global ".copilot\skills"), (Join-Path $env:KIRO_HOME "skills")
+
+  # New harnesses and the shared .agents/skills directory.
+  $shared = Join-Path $homePath "shared-agents"
+  & $installer -Target $shared -Harness codex, gemini
+  $ownSkill = Join-Path $shared ".agents\skills\my-own-skill"
+  New-Item -ItemType Directory -Force -Path $ownSkill | Out-Null
+  [System.IO.File]::WriteAllText((Join-Path $ownSkill "SKILL.md"), "mine")
+  # Removing Codex alone must not delete the shared skills Gemini still uses.
+  & $uninstaller -Target $shared -Harness codex
+  Assert-Present (Join-Path $shared ".agents\skills\solid-tdd-craft\SKILL.md"), (Join-Path $ownSkill "SKILL.md"), (Join-Path $shared ".agents\skills\.codingharnes-kg-gemini"), (Join-Path $shared ".gemini\skills\solid-tdd-craft\SKILL.md"), (Join-Path $shared "GEMINI.md")
+  Assert-Absent (Join-Path $shared ".agents\skills\.codingharnes-kg-codex"), (Join-Path $shared "AGENTS.md")
+  # Removing Gemini (the last shared owner) removes shipped skills but keeps user skills.
+  & $uninstaller -Target $shared -Harness gemini
+  Assert-NoSkills (Join-Path $shared ".agents\skills")
+  Assert-Present (Join-Path $ownSkill "SKILL.md")
+  Assert-Absent (Join-Path $shared ".gemini\skills"), (Join-Path $shared "GEMINI.md"), (Join-Path $shared ".agents\skills\.codingharnes-kg-gemini")
+
+  $shared2 = Join-Path $homePath "shared-agents-2"
+  & $installer -Target $shared2
+  & $uninstaller -Target $shared2 -Harness codex, gemini, windsurf, cline, grok
+  Assert-Absent (Join-Path $shared2 ".agents\skills"), (Join-Path $shared2 ".gemini\skills"), (Join-Path $shared2 ".windsurf\skills"), (Join-Path $shared2 ".cline\skills"), (Join-Path $shared2 ".cursor\skills"), (Join-Path $shared2 "GEMINI.md")
+  Assert-Present (Join-Path $shared2 ".claude\skills\solid-tdd-craft\SKILL.md")
+
+  $newGlobal = Join-Path $homePath "new-global-home"
+  & $installer -Scope Global -HomePath $newGlobal
+  & $uninstaller -Scope Global -HomePath $newGlobal -Harness codex
+  Assert-Present (Join-Path $newGlobal ".agents\skills\solid-tdd-craft\SKILL.md"), (Join-Path $newGlobal ".gemini\skills\solid-tdd-craft\SKILL.md")
+  & $uninstaller -Scope Global -HomePath $newGlobal -Harness gemini, windsurf, cline, grok
+  Assert-Absent (Join-Path $newGlobal ".agents\skills"), (Join-Path $newGlobal ".gemini\skills"), (Join-Path $newGlobal ".gemini\GEMINI.md"), (Join-Path $newGlobal ".codeium\windsurf\skills"), (Join-Path $newGlobal ".cline\skills"), (Join-Path $newGlobal ".cursor\skills")
+  Assert-Present (Join-Path $newGlobal ".claude\skills\solid-tdd-craft\SKILL.md")
 
   Write-Host "Uninstaller tests passed."
 }
