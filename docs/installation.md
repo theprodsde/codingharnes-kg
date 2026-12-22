@@ -11,7 +11,7 @@ Keep `skill-install.ps1` and `skill-install.sh` (and the matching `skill-uninsta
 - **WSL:** global installation targets the Linux user's home, not the Windows harness profiles. Use PowerShell to install for Windows-native harnesses.
 - **Git Bash:** use POSIX paths such as `/c/Users/name/project`, including environment overrides. This environment is not part of the verified test matrix in [Verification](verification.md).
 
-Both installers copy a baseline for all six harnesses; they do not detect or install harness executables, change permissions, grant project trust, or guarantee skill activation. Review existing files before installation: matching skill and review-command files are overwritten; unrelated files are not removed. Instruction files retain their content and receive missing paragraphs from the shared [required engineering workflow](../skills/solid-tdd-craft/references/WORKFLOW.md) without duplicating unchanged guidance. Existing installations with only the original guidance line are upgraded on rerun. Previously installed or manually customized instructions are not removed; review any conflicting older guidance yourself. Installation is not transactional; after a permission or filesystem failure, correct the reported issue and rerun.
+Both installers copy a baseline for all eleven harnesses; they do not detect or install harness executables, change permissions, grant project trust, or guarantee skill activation. Review existing files before installation: matching skill and review-command files are overwritten; unrelated files are not removed. Instruction files retain their content and receive missing paragraphs from the shared [required engineering workflow](../skills/solid-tdd-craft/references/WORKFLOW.md) without duplicating unchanged guidance. Existing installations with only the original guidance line are upgraded on rerun. Previously installed or manually customized instructions are not removed; review any conflicting older guidance yourself. Installation is not transactional; after a permission or filesystem failure, correct the reported issue and rerun.
 
 ## Install for a project
 
@@ -41,6 +41,8 @@ The `.github/prompts/review.prompt.md` file is for VS Code's Local harness. In C
 
 Muse project skills are copied to `.muse/skills/`, a project-local copy Muse can be pointed at or synced into its user-level custom skills; the always-on workflow goes into the project `AGENTS.md`, which Muse reads automatically.
 
+Codex and Gemini CLI share `.agents/skills/` in project scope (and `~/.agents/skills/` globally); Gemini also gets `.gemini/skills/` plus the workflow in `GEMINI.md` (project) or `~/.gemini/GEMINI.md` (global). Codex and Cursor/Grok get the workflow in the project `AGENTS.md`. Windsurf uses `.windsurf/skills/` per project and `~/.codeium/windsurf/skills/` globally; Cline uses `.cline/skills/` and `~/.cline/skills/`; Cursor/Grok use `.cursor/skills/` and `~/.cursor/skills/`. `grok` is accepted everywhere `cursor` is, as an alias for the same harness and directories.
+
 ## Install on this machine
 
 Install all 20 skills and user-level instructions for the current operating-system account (not every account on the device):
@@ -61,6 +63,11 @@ bash ./skill-install.sh --global
 | OpenCode | `~/.config/opencode/skills/` | `~/.config/opencode/AGENTS.md` |
 | Hermes Agent | `${HERMES_HOME:-~/.hermes}/skills/` | Not applicable |
 | Muse | `${MUSE_WORKSPACE:-~/workspace}/custom-skills/` | `~/AGENTS.md` |
+| Muse | `~/.agents/skills/` | Not applicable (project `AGENTS.md`) |
+| Gemini CLI | `~/.gemini/skills/` and `~/.agents/skills/` | `~/.gemini/GEMINI.md` |
+| Windsurf | `~/.codeium/windsurf/skills/` | Not applicable |
+| Cline | `~/.cline/skills/` | Not applicable |
+| Cursor / Grok | `~/.cursor/skills/` | Not applicable (project `AGENTS.md`) |
 
 These paths are the installer's defaults. The `SKILL.md` files are copied into a folder named for each skill ID. The installer's project mode is useful when a team needs checked-in, repository-specific copies instead of personal skills.
 
@@ -86,7 +93,7 @@ Global paths must be absolute and are validated before files are written. PowerS
 
 ## Choose harnesses
 
-By default both installers act on all six harnesses. Pass `--harness` (Bash) or `-Harness` (PowerShell) to limit a run to some of them. Valid names are `claude`, `copilot`, `kiro`, `opencode`, `hermes`, and `muse`. Bash accepts a comma-separated list or repeated flags, and PowerShell accepts a list. Unknown names are rejected before any file is written.
+By default both installers act on all eleven harnesses. Pass `--harness` (Bash) or `-Harness` (PowerShell) to limit a run to some of them. Valid names are `claude`, `copilot`, `kiro`, `opencode`, `hermes`, `muse`, `codex`, `gemini`, `windsurf`, `cline`, and `cursor`, plus `grok` as an alias for `cursor`. Bash accepts a comma-separated list or repeated flags, and PowerShell accepts a list. Unknown names are rejected before any file is written.
 
 ```powershell
 .\skill-install.ps1 -Target . -Harness kiro, claude
@@ -98,7 +105,7 @@ bash ./skill-install.sh --project . --harness kiro,claude
 bash ./skill-install.sh --global --harness copilot
 ```
 
-Each harness owns these files: Claude Code (`.claude/skills`, `CLAUDE.md`, `.claude/commands/review.md`), GitHub Copilot (`.github/skills`, `.github/copilot-instructions.md`, `.github/prompts/review.prompt.md`), Kiro (`.kiro/skills`, `.kiro/steering/craft.md`, `.kiro/steering/kiro-review.md`), OpenCode (`.opencode/skills`, `AGENTS.md`, `.opencode/commands/review.md`), Hermes Agent (`.hermes/skills`), and Muse (`.muse/skills`, `AGENTS.md`). Global scope uses the paths in the table above. Project `AGENTS.md` is shared by OpenCode and Muse; uninstalling either removes the workflow lines from it.
+Each harness owns these files: Claude Code (`.claude/skills`, `CLAUDE.md`, `.claude/commands/review.md`), GitHub Copilot (`.github/skills`, `.github/copilot-instructions.md`, `.github/prompts/review.prompt.md`), Kiro (`.kiro/skills`, `.kiro/steering/craft.md`, `.kiro/steering/kiro-review.md`), OpenCode (`.opencode/skills`, `AGENTS.md`, `.opencode/commands/review.md`), Hermes Agent (`.hermes/skills`), Muse (`.muse/skills`, `AGENTS.md`), Muse (`.agents/skills`, `AGENTS.md`), Gemini CLI (`.gemini/skills`, `.agents/skills`, `GEMINI.md`), Windsurf (`.windsurf/skills`), Cline (`.cline/skills`), and Cursor/Grok (`.cursor/skills`, `AGENTS.md`). Global scope uses the paths in the table above. Project `AGENTS.md` is shared by OpenCode, Muse, Codex, and Cursor/Grok; uninstalling any of them removes the workflow lines from it. The shared `.agents/skills/` directory is different: the installer records a `.codingharnes-kg-codex` / `.codingharnes-kg-gemini` owner marker there, and uninstalling one of Codex/Gemini keeps the shipped skills while the other owner's marker remains, so one harness never deletes skills the other still uses. Your own skills in `.agents/skills/` are always kept.
 
 ## Uninstall
 
@@ -118,7 +125,7 @@ bash ./skill-uninstall.sh --global --harness kiro
 
 What is removed:
 
-- **Skills:** only the skill folders this repository ships (for example `solid-tdd-craft`), including any edits inside them. Other skills in the same directory are kept. The skills directory is deleted only if it ends up empty.
+- **Skills:** only the skill folders this repository ships (for example `solid-tdd-craft`), including any edits inside them. Other skills in the same directory are kept. The skills directory is deleted only if it ends up empty. In the shared `.agents/skills/` directory, shipped skills are removed only when neither the Codex nor the Gemini owner marker remains (see [Choose harnesses](#choose-harnesses)).
 - **Instruction files:** every line of the shared [required engineering workflow](../skills/solid-tdd-craft/references/WORKFLOW.md), plus the blank line the installer added before it. This also removes an identical line you wrote yourself. The file is deleted only if nothing but the installer's header remains; otherwise your other content and its line endings are kept.
 - **Review commands:** a command file is deleted only if it still matches the shipped copy. A customized file is kept and reported as `Command kept (modified)`.
 
@@ -138,7 +145,7 @@ bash /path/to/solid-tdd-craft/skill-install.sh .
 
 Review the generated files before committing. For skills from other GitHub repositories, GitHub CLI also provides `gh skill search`, `gh skill preview`, and `gh skill install` (public preview; check `gh skill --help` for the installed version). Preview unfamiliar skills before installing or enabling their tools.
 
-Official guides: [GitHub Copilot Agent Skills](https://docs.github.com/en/copilot/concepts/agents/about-agent-skills), [Claude Code Skills](https://code.claude.com/docs/en/skills), [Kiro Agent Skills](https://kiro.dev/docs/skills/), [OpenCode Skills](https://opencode.ai/docs/skills/), and [Hermes Agent Skills](https://hermesagent.nousresearch.com/docs/user-guide/features/skills/).
+Official guides: [GitHub Copilot Agent Skills](https://docs.github.com/en/copilot/concepts/agents/about-agent-skills), [Claude Code Skills](https://code.claude.com/docs/en/skills), [Kiro Agent Skills](https://kiro.dev/docs/skills/), [OpenCode Skills](https://opencode.ai/docs/skills/), [Hermes Agent Skills](https://hermesagent.nousresearch.com/docs/user-guide/features/skills/), [Windsurf Skills](https://docs.windsurf.com/windsurf/cascade/skills), [Cline](https://docs.cline.bot), [Cursor](https://docs.cursor.com), [Muse](https://github.com/openai/codex), and [Gemini CLI](https://github.com/google-gemini/gemini-cli).
 
 On Windows, a device policy may block unsigned PowerShell scripts. If that happens, use the Bash installer from Git Bash if available, or follow your administrator's approved script-signing policy; do not change the machine's execution policy just to run the installer.
 

@@ -55,6 +55,14 @@ try {
   Assert-SkillSet (Join-Path $project ".opencode\skills")
   Assert-SkillSet (Join-Path $project ".hermes\skills")
   Assert-SkillSet (Join-Path $project ".muse\skills")
+  Assert-SkillSet (Join-Path $project ".agents\skills")
+  Assert-SkillSet (Join-Path $project ".gemini\skills")
+  Assert-SkillSet (Join-Path $project ".windsurf\skills")
+  Assert-SkillSet (Join-Path $project ".cline\skills")
+  Assert-SkillSet (Join-Path $project ".cursor\skills")
+  Assert-Workflow (Join-Path $project "GEMINI.md")
+  Assert-Exists (Join-Path $project ".agents\skills\.codingharnes-kg-codex")
+  Assert-Exists (Join-Path $project ".agents\skills\.codingharnes-kg-gemini")
   Assert-Exists (Join-Path $project ".github\copilot-instructions.md")
   Assert-Exists (Join-Path $project ".claude\commands\review.md")
 
@@ -139,6 +147,12 @@ try {
   Assert-SkillSet (Join-Path $env:XDG_CONFIG_HOME "opencode\skills")
   Assert-SkillSet (Join-Path $global ".hermes-profile\skills")
   Assert-SkillSet (Join-Path $env:MUSE_WORKSPACE "custom-skills")
+  Assert-SkillSet (Join-Path $global ".agents\skills")
+  Assert-SkillSet (Join-Path $global ".gemini\skills")
+  Assert-SkillSet (Join-Path $global ".codeium\windsurf\skills")
+  Assert-SkillSet (Join-Path $global ".cline\skills")
+  Assert-SkillSet (Join-Path $global ".cursor\skills")
+  Assert-Workflow (Join-Path $global ".gemini\GEMINI.md")
   Assert-Workflow (Join-Path $global "AGENTS.md")
   Assert-Contains $claudeInstructions "Existing personal guidance"
   Assert-Contains $claudeInstructions "solid-tdd-craft"
@@ -179,7 +193,7 @@ try {
   & $installer -Target $selected -Harness kiro
   Assert-SkillSet (Join-Path $selected ".kiro\skills")
   Assert-Exists (Join-Path $selected ".kiro\steering\craft.md")
-  foreach ($name in @(".claude", ".github", ".hermes", ".opencode", ".muse", "CLAUDE.md", "AGENTS.md")) {
+  foreach ($name in @(".claude", ".github", ".hermes", ".opencode", ".muse", ".agents", ".gemini", ".windsurf", ".cline", ".cursor", "CLAUDE.md", "AGENTS.md", "GEMINI.md")) {
     if (Test-Path -LiteralPath (Join-Path $selected $name)) { throw "Unexpected $name after selecting kiro." }
   }
   & $installer -Target $selected -Harness claude, hermes
@@ -191,7 +205,7 @@ try {
   $selectedHome = Join-Path $homePath "selected-home"
   & $installer -Scope Global -HomePath $selectedHome -Harness copilot
   Assert-SkillSet (Join-Path $selectedHome ".copilot\skills")
-  foreach ($name in @(".claude", ".kiro", ".hermes", ".config", "workspace", "AGENTS.md")) {
+  foreach ($name in @(".claude", ".kiro", ".hermes", ".config", "workspace", ".agents", ".gemini", ".codeium", ".cline", ".cursor", "AGENTS.md")) {
     if (Test-Path -LiteralPath (Join-Path $selectedHome $name)) { throw "Unexpected $name after selecting copilot." }
   }
 
@@ -200,15 +214,49 @@ try {
   & $installer -Target $museSelected -Harness muse
   Assert-SkillSet (Join-Path $museSelected ".muse\skills")
   Assert-Workflow (Join-Path $museSelected "AGENTS.md")
-  foreach ($name in @(".claude", ".github", ".kiro", ".hermes", ".opencode", "CLAUDE.md")) {
+  foreach ($name in @(".claude", ".github", ".kiro", ".hermes", ".opencode", ".agents", ".gemini", ".windsurf", ".cline", ".cursor", "CLAUDE.md", "GEMINI.md")) {
     if (Test-Path -LiteralPath (Join-Path $museSelected $name)) { throw "Unexpected $name after selecting muse." }
   }
   $museHome = Join-Path $homePath "muse-home"
   & $installer -Scope Global -HomePath $museHome -Harness muse
   Assert-SkillSet (Join-Path $museHome "workspace\custom-skills")
   Assert-Workflow (Join-Path $museHome "AGENTS.md")
-  foreach ($name in @(".claude", ".copilot", ".kiro", ".hermes", ".config")) {
+  foreach ($name in @(".claude", ".copilot", ".kiro", ".hermes", ".config", ".agents", ".gemini", ".codeium", ".cline", ".cursor")) {
     if (Test-Path -LiteralPath (Join-Path $museHome $name)) { throw "Unexpected $name after selecting muse globally." }
+  }
+
+  # New harnesses: Codex, Gemini CLI, Windsurf, Cline, Cursor (grok aliases cursor).
+  $codexOnly = Join-Path $homePath "codex-only"
+  & $installer -Target $codexOnly -Harness codex
+  Assert-SkillSet (Join-Path $codexOnly ".agents\skills")
+  Assert-Workflow (Join-Path $codexOnly "AGENTS.md")
+  foreach ($name in @(".gemini", ".windsurf", ".cline", ".cursor", ".claude", "GEMINI.md")) {
+    if (Test-Path -LiteralPath (Join-Path $codexOnly $name)) { throw "Unexpected $name after selecting codex." }
+  }
+  $geminiOnly = Join-Path $homePath "gemini-only"
+  & $installer -Target $geminiOnly -Harness gemini
+  Assert-SkillSet (Join-Path $geminiOnly ".gemini\skills")
+  Assert-SkillSet (Join-Path $geminiOnly ".agents\skills")
+  Assert-Workflow (Join-Path $geminiOnly "GEMINI.md")
+  foreach ($name in @(".windsurf", ".cline", ".cursor", ".claude", "AGENTS.md")) {
+    if (Test-Path -LiteralPath (Join-Path $geminiOnly $name)) { throw "Unexpected $name after selecting gemini." }
+  }
+  foreach ($pair in @(@("windsurf", ".windsurf\skills"), @("cline", ".cline\skills"), @("cursor", ".cursor\skills"), @("grok", ".cursor\skills"))) {
+    $one = Join-Path $homePath "$($pair[0])-only"
+    & $installer -Target $one -Harness $pair[0]
+    Assert-SkillSet (Join-Path $one $pair[1])
+  }
+  Assert-Workflow (Join-Path $homePath "cursor-only\AGENTS.md")
+  Assert-Workflow (Join-Path $homePath "grok-only\AGENTS.md")
+  foreach ($pair in @(@("codex", ".agents\skills"), @("gemini", ".gemini\skills"), @("windsurf", ".codeium\windsurf\skills"), @("cline", ".cline\skills"), @("cursor", ".cursor\skills"), @("grok", ".cursor\skills"))) {
+    $oneHome = Join-Path $homePath "global-$($pair[0])"
+    & $installer -Scope Global -HomePath $oneHome -Harness $pair[0]
+    Assert-SkillSet (Join-Path $oneHome $pair[1])
+  }
+  Assert-SkillSet (Join-Path $homePath "global-gemini\.agents\skills")
+  Assert-Workflow (Join-Path $homePath "global-gemini\.gemini\GEMINI.md")
+  foreach ($name in @(".gemini", ".codeium", ".cline", ".cursor")) {
+    if (Test-Path -LiteralPath (Join-Path $homePath "global-codex\$name")) { throw "Unexpected $name after selecting codex globally." }
   }
 
   $rejectedHarness = $false

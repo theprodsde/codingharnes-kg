@@ -32,6 +32,12 @@ Desktop.ini
 /.github/skills/
 /.github/prompts/
 /.copilot/
+/.agents/
+/.gemini/
+/.windsurf/
+/.cline/
+/.cursor/
+/GEMINI.md
 
 # Release packaging output
 /dist/

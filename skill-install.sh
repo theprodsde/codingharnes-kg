@@ -5,7 +5,7 @@ SRC="$(cd "$(dirname "$0")" && pwd)"
 SCOPE="project"
 TARGET="."
 
-HARNESS_NAMES="claude copilot kiro opencode hermes muse"
+HARNESS_NAMES="claude copilot kiro opencode hermes muse codex gemini windsurf cline cursor grok"
 HARNESSES=()
 POSITIONAL=()
 
@@ -23,7 +23,10 @@ add_harnesses() {
   for name in $list; do
     name="$(printf '%s' "$name" | tr 'A-Z' 'a-z')"
     case " $HARNESS_NAMES " in
-      *" $name "*) HARNESSES+=("$name") ;;
+      *" $name "*)
+        # grok is an alias for the cursor harness (same .cursor/skills directory).
+        if [[ "$name" == "grok" ]]; then name="cursor"; fi
+        HARNESSES+=("$name") ;;
       *) fail_usage "Unknown harness: $name" ;;
     esac
   done
@@ -85,6 +88,14 @@ install_skills() {
   echo "Skills -> $skills_root"
 }
 
+# Codex and Gemini share .agents/skills. Record each owner so uninstalling one
+# shared harness does not delete the skills the other still uses.
+install_shared_skills() {
+  local skills_root="$1" harness="$2"
+  install_skills "$skills_root"
+  printf '%s\n' "$harness" > "$skills_root/.codingharnes-kg-$harness"
+}
+
 add_line() {
   local path="$1" header="$2" line
   mkdir -p "$(dirname "$path")"
@@ -139,6 +150,23 @@ if [[ "$SCOPE" == "global" ]]; then
     add_line "$XDG_CONFIG_HOME/opencode/AGENTS.md" "# Global Agent Instructions"
     copy_command "opencode-review.md" "$XDG_CONFIG_HOME/opencode/commands/review.md"
   fi
+  if has_harness codex; then
+    install_shared_skills "$HOME_PATH/.agents/skills" codex
+  fi
+  if has_harness gemini; then
+    install_skills "$HOME_PATH/.gemini/skills"
+    install_shared_skills "$HOME_PATH/.agents/skills" gemini
+    add_line "$HOME_PATH/.gemini/GEMINI.md" "# Gemini Instructions"
+  fi
+  if has_harness windsurf; then
+    install_skills "$HOME_PATH/.codeium/windsurf/skills"
+  fi
+  if has_harness cline; then
+    install_skills "$HOME_PATH/.cline/skills"
+  fi
+  if has_harness cursor; then
+    install_skills "$HOME_PATH/.cursor/skills"
+  fi
 else
   if has_harness claude; then
     install_skills "$TARGET/.claude/skills"
@@ -166,5 +194,24 @@ else
     install_skills "$TARGET/.opencode/skills"
     add_line "$TARGET/AGENTS.md" "# Agent Instructions"
     copy_command "opencode-review.md" "$TARGET/.opencode/commands/review.md"
+  fi
+  if has_harness codex; then
+    install_shared_skills "$TARGET/.agents/skills" codex
+    add_line "$TARGET/AGENTS.md" "# Agent Instructions"
+  fi
+  if has_harness gemini; then
+    install_skills "$TARGET/.gemini/skills"
+    install_shared_skills "$TARGET/.agents/skills" gemini
+    add_line "$TARGET/GEMINI.md" "# Gemini Instructions"
+  fi
+  if has_harness windsurf; then
+    install_skills "$TARGET/.windsurf/skills"
+  fi
+  if has_harness cline; then
+    install_skills "$TARGET/.cline/skills"
+  fi
+  if has_harness cursor; then
+    install_skills "$TARGET/.cursor/skills"
+    add_line "$TARGET/AGENTS.md" "# Agent Instructions"
   fi
 fi

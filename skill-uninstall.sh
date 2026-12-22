@@ -5,7 +5,7 @@ SRC="$(cd "$(dirname "$0")" && pwd)"
 SCOPE="project"
 TARGET="."
 
-HARNESS_NAMES="claude copilot kiro opencode hermes muse"
+HARNESS_NAMES="claude copilot kiro opencode hermes muse codex gemini windsurf cline cursor grok"
 HARNESSES=()
 POSITIONAL=()
 
@@ -23,7 +23,10 @@ add_harnesses() {
   for name in $list; do
     name="$(printf '%s' "$name" | tr 'A-Z' 'a-z')"
     case " $HARNESS_NAMES " in
-      *" $name "*) HARNESSES+=("$name") ;;
+      *" $name "*)
+        # grok is an alias for the cursor harness (same .cursor/skills directory).
+        if [[ "$name" == "grok" ]]; then name="cursor"; fi
+        HARNESSES+=("$name") ;;
       *) fail_usage "Unknown harness: $name" ;;
     esac
   done
@@ -95,6 +98,27 @@ remove_skills() {
   done
   rmdir "$skills_root" 2>/dev/null || true
   echo "Skills <- $skills_root"
+}
+
+# Shared .agents/skills (Codex + Gemini): drop the selected owners' markers first.
+# Shipped skills are removed only when no shared owner remains, so uninstalling
+# one harness never deletes skills another harness still uses. User skills are
+# always kept by remove_skills. Installs predating markers have none and are
+# removed as before.
+remove_shared_skills() {
+  local skills_root="$1" harness marker
+  for harness in codex gemini; do
+    if has_harness "$harness"; then
+      rm -f -- "$skills_root/.codingharnes-kg-$harness"
+    fi
+  done
+  for marker in "$skills_root"/.codingharnes-kg-*; do
+    if [[ -e "$marker" ]]; then
+      echo "Skills kept (shared .agents/skills still used by another harness) -> $skills_root"
+      return 0
+    fi
+  done
+  remove_skills "$skills_root"
 }
 
 # Reverses add_line: drops each workflow line (and the blank line the installer put before it).
@@ -173,6 +197,22 @@ if [[ "$SCOPE" == "global" ]]; then
     remove_lines "$XDG_CONFIG_HOME/opencode/AGENTS.md" "# Global Agent Instructions"
     remove_command "opencode-review.md" "$XDG_CONFIG_HOME/opencode/commands/review.md"
   fi
+  if has_harness codex || has_harness gemini; then
+    remove_shared_skills "$HOME_PATH/.agents/skills"
+  fi
+  if has_harness gemini; then
+    remove_skills "$HOME_PATH/.gemini/skills"
+    remove_lines "$HOME_PATH/.gemini/GEMINI.md" "# Gemini Instructions"
+  fi
+  if has_harness windsurf; then
+    remove_skills "$HOME_PATH/.codeium/windsurf/skills"
+  fi
+  if has_harness cline; then
+    remove_skills "$HOME_PATH/.cline/skills"
+  fi
+  if has_harness cursor; then
+    remove_skills "$HOME_PATH/.cursor/skills"
+  fi
 else
   if has_harness claude; then
     remove_skills "$TARGET/.claude/skills"
@@ -200,5 +240,25 @@ else
     remove_skills "$TARGET/.opencode/skills"
     remove_lines "$TARGET/AGENTS.md" "# Agent Instructions"
     remove_command "opencode-review.md" "$TARGET/.opencode/commands/review.md"
+  fi
+  if has_harness codex || has_harness gemini; then
+    remove_shared_skills "$TARGET/.agents/skills"
+  fi
+  if has_harness codex; then
+    remove_lines "$TARGET/AGENTS.md" "# Agent Instructions"
+  fi
+  if has_harness gemini; then
+    remove_skills "$TARGET/.gemini/skills"
+    remove_lines "$TARGET/GEMINI.md" "# Gemini Instructions"
+  fi
+  if has_harness windsurf; then
+    remove_skills "$TARGET/.windsurf/skills"
+  fi
+  if has_harness cline; then
+    remove_skills "$TARGET/.cline/skills"
+  fi
+  if has_harness cursor; then
+    remove_skills "$TARGET/.cursor/skills"
+    remove_lines "$TARGET/AGENTS.md" "# Agent Instructions"
   fi
 fi

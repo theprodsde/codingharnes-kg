@@ -57,7 +57,7 @@ bash "$UNINSTALLER" --help | grep -F 'skill-uninstall.sh' >/dev/null
 
 # Uninstalling when nothing is installed succeeds and creates nothing.
 bash "$UNINSTALLER" --global >/dev/null
-assert_absent "$HOME/.claude/skills" "$HOME/.copilot" "$KIRO_HOME" "$HERMES_HOME" "$XDG_CONFIG_HOME" "$MUSE_WORKSPACE" "$HOME/AGENTS.md"
+assert_absent "$HOME/.claude/skills" "$HOME/.copilot" "$KIRO_HOME" "$HERMES_HOME" "$XDG_CONFIG_HOME" "$MUSE_WORKSPACE" "$HOME/AGENTS.md" "$HOME/.agents" "$HOME/.gemini" "$HOME/.codeium" "$HOME/.cline" "$HOME/.cursor"
 
 # Global scope.
 printf 'Existing guidance\r\n%s\r\n' "$instruction" > "$HOME/.claude/CLAUDE.md"
@@ -98,14 +98,14 @@ echo 'keep me' > "$PROJECT/notes.txt"
 bash "$INSTALLER" --project "$PROJECT" >/dev/null
 
 bash "$UNINSTALLER" --project "$PROJECT" >/dev/null
-for root in .claude/skills .github/skills .kiro/skills .hermes/skills .opencode/skills .muse/skills; do
+for root in .claude/skills .github/skills .kiro/skills .hermes/skills .opencode/skills .muse/skills .agents/skills .gemini/skills .windsurf/skills .cline/skills .cursor/skills; do
   assert_no_skills "$PROJECT/$root"
   assert_absent "$PROJECT/$root"
 done
 assert_present "$PROJECT/AGENTS.md" "$PROJECT/notes.txt" "$PROJECT/.github/copilot-instructions.md"
 test ! -s "$PROJECT/AGENTS.md"
 test "$(cat "$PROJECT/.github/copilot-instructions.md")" = 'Team rules'
-assert_absent "$PROJECT/CLAUDE.md" "$PROJECT/.kiro/steering/craft.md" \
+assert_absent "$PROJECT/CLAUDE.md" "$PROJECT/GEMINI.md" "$PROJECT/.kiro/steering/craft.md" \
   "$PROJECT/.claude/commands/review.md" "$PROJECT/.github/prompts/review.prompt.md" \
   "$PROJECT/.opencode/commands/review.md" "$PROJECT/.kiro/steering/kiro-review.md"
 
@@ -145,6 +145,46 @@ assert_absent "$HOME/AGENTS.md"
 assert_present "$HOME/.copilot/skills/solid-tdd-craft/SKILL.md"
 bash "$UNINSTALLER" --global >/dev/null
 assert_absent "$HOME/.copilot/skills" "$KIRO_HOME/skills"
+
+# New harnesses and the shared .agents/skills directory.
+SHARED="$TEMP_HOME/shared-agents"
+mkdir -p "$SHARED"
+bash "$INSTALLER" --project "$SHARED" --harness codex,gemini >/dev/null
+mkdir -p "$SHARED/.agents/skills/my-own-skill"
+echo 'mine' > "$SHARED/.agents/skills/my-own-skill/SKILL.md"
+# Removing Codex alone must not delete the shared skills Gemini still uses.
+bash "$UNINSTALLER" --project "$SHARED" --harness codex >/dev/null
+assert_present "$SHARED/.agents/skills/solid-tdd-craft/SKILL.md" "$SHARED/.agents/skills/my-own-skill/SKILL.md" \
+  "$SHARED/.agents/skills/.codingharnes-kg-gemini" "$SHARED/.gemini/skills/solid-tdd-craft/SKILL.md" "$SHARED/GEMINI.md"
+assert_absent "$SHARED/.agents/skills/.codingharnes-kg-codex" "$SHARED/AGENTS.md"
+# Removing Gemini (the last shared owner) removes shipped skills but keeps user skills.
+bash "$UNINSTALLER" --project "$SHARED" --harness gemini >/dev/null
+assert_no_skills "$SHARED/.agents/skills"
+assert_present "$SHARED/.agents/skills/my-own-skill/SKILL.md"
+assert_absent "$SHARED/.gemini/skills" "$SHARED/GEMINI.md" "$SHARED/.agents/skills/.codingharnes-kg-gemini"
+
+# Reverse order, and uninstalling both shared owners at once.
+SHARED2="$TEMP_HOME/shared-agents-2"; mkdir -p "$SHARED2"
+bash "$INSTALLER" --project "$SHARED2" --harness codex,gemini >/dev/null
+bash "$UNINSTALLER" --project "$SHARED2" --harness gemini >/dev/null
+assert_present "$SHARED2/.agents/skills/solid-tdd-craft/SKILL.md" "$SHARED2/.agents/skills/.codingharnes-kg-codex"
+assert_absent "$SHARED2/.gemini/skills" "$SHARED2/GEMINI.md"
+bash "$UNINSTALLER" --project "$SHARED2" --harness codex >/dev/null
+assert_absent "$SHARED2/.agents/skills"
+SHARED3="$TEMP_HOME/shared-agents-3"; mkdir -p "$SHARED3"
+bash "$INSTALLER" --project "$SHARED3" >/dev/null
+bash "$UNINSTALLER" --project "$SHARED3" --harness codex,gemini,windsurf,cline,grok >/dev/null
+assert_absent "$SHARED3/.agents/skills" "$SHARED3/.gemini/skills" "$SHARED3/.windsurf/skills" "$SHARED3/.cline/skills" "$SHARED3/.cursor/skills" "$SHARED3/GEMINI.md"
+assert_present "$SHARED3/.claude/skills/solid-tdd-craft/SKILL.md"
+
+# Global new harnesses, including Windsurf's ~/.codeium path and the grok alias.
+NGH="$TEMP_HOME/new-global-home"
+env -u KIRO_HOME -u HERMES_HOME -u XDG_CONFIG_HOME -u MUSE_WORKSPACE HOME="$NGH" bash "$INSTALLER" --global >/dev/null
+env -u KIRO_HOME -u HERMES_HOME -u XDG_CONFIG_HOME -u MUSE_WORKSPACE HOME="$NGH" bash "$UNINSTALLER" --global --harness codex >/dev/null
+assert_present "$NGH/.agents/skills/solid-tdd-craft/SKILL.md" "$NGH/.gemini/skills/solid-tdd-craft/SKILL.md"
+env -u KIRO_HOME -u HERMES_HOME -u XDG_CONFIG_HOME -u MUSE_WORKSPACE HOME="$NGH" bash "$UNINSTALLER" --global --harness gemini,windsurf,cline,grok >/dev/null
+assert_absent "$NGH/.agents/skills" "$NGH/.gemini/skills" "$NGH/.gemini/GEMINI.md" "$NGH/.codeium/windsurf/skills" "$NGH/.cline/skills" "$NGH/.cursor/skills"
+assert_present "$NGH/.claude/skills/solid-tdd-craft/SKILL.md"
 
 if bash "$UNINSTALLER" --project "$SEL" --harness bogus >/dev/null 2>&1; then
   echo "Expected an unknown harness to be rejected." >&2; exit 1

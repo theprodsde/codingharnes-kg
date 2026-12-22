@@ -29,7 +29,7 @@ Each script has one block for project scope and one for global scope, grouped by
 - `skill-install.ps1`: add `Copy-Skills`, and `Add-Line` or `Copy-Command` calls as needed, inside a `Test-Harness` block.
 - `skill-uninstall.sh` and `skill-uninstall.ps1`: mirror the installer with `remove_skills`/`Remove-Skills`, `remove_lines`/`Remove-Lines`, and `remove_command`/`Remove-Command`, using the same paths and headers.
 
-If the tool supports a home-directory override variable, validate it as an absolute path the same way `KIRO_HOME` is handled.
+If the tool supports a home-directory override variable, validate it as an absolute path the same way `KIRO_HOME` is handled. If two harnesses share one skills directory (Codex and Gemini share `.agents/skills/`), record an owner marker per harness on install and only remove the shipped skills on uninstall when no owner marker remains, so uninstalling one harness cannot delete skills another still uses; cover both uninstall orders in the tests.
 
 ## 3. Update the tests
 
