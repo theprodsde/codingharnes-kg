@@ -82,6 +82,7 @@ Skills not showing up after installing? See [Troubleshooting](docs/usage.md#trou
 | `configuration-secrets` | Validate configuration, prevent secret exposure, and plan safe rotation and mixed-version rollout. |
 | `observability-recovery` | Verify telemetry, alert ownership, health signals, runbooks, and operational recovery evidence. |
 | `data-privacy-retention` | Minimize sensitive data and verify approved access, sharing, retention, deletion, and restore reconciliation. |
+| `commit-messages` | Write clear Git commit messages; use when committing, squashing, or reviewing history. |
 
 Every source skill lives at `skills/<skill-id>/SKILL.md`, and its folder name matches the `name` field in its frontmatter. The installers copy only this canonical tree. `.versions/` contains historical snapshots and is not installed.
 

@@ -8,7 +8,7 @@ Skills are discovered from their descriptions and may activate automatically. To
 
 **Automatic selection is possible, not guaranteed.** The harness must support skills, discover the installed directory, enable the feature, and satisfy its trust/permission requirements. Normally descriptions help the agent select a skill and its full instructions are loaded when needed; installation does not mean every skill is loaded on every prompt. The installed always-on guidance directs code changes to `solid-tdd-craft` on surfaces that load that instruction file; it does not override host rules or prove compliance.
 
-**For predictable use, name the entry skill and the task.** Ask it to select only relevant companions; there is no need to list all 19. For high-risk work, name the affected domain skills too. Natural-language skill names are more portable than slash syntax, which depends on the harness/version. Neither naming a skill nor an agent saying it used one proves activation: check the harness's skill/tool activity when available and the resulting verification evidence.
+**For predictable use, name the entry skill and the task.** Ask it to select only relevant companions; there is no need to list all 20. For high-risk work, name the affected domain skills too. Natural-language skill names are more portable than slash syntax, which depends on the harness/version. Neither naming a skill nor an agent saying it used one proves activation: check the harness's skill/tool activity when available and the resulting verification evidence.
 
 | Harness | How to use a skill |
 |---|---|
