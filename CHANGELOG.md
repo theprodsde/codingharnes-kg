@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Dated verification records in `docs/verification.md`, seeded with the only verified harness so far (Muse discovery and explicit loading, 2026-12-22); every other harness remains explicitly not verified.
 - Installer/uninstaller support for Muse (`.agents/skills/`), Gemini CLI (`.gemini/skills/` + shared `.agents/skills/`, `GEMINI.md`), Windsurf (`.windsurf/skills/`, global `~/.codeium/windsurf/skills/`), Cline (`.cline/skills/`), and Cursor/Grok (one harness, `.cursor/skills/`, `grok` alias). Shared `.agents/skills/` owner markers keep uninstalling one of Codex/Gemini from deleting skills the other still uses.
 - `commit-messages` skill: imperative subjects under 72 characters, why-focused bodies, project-convention and breaking-change guidance (20 skills total).
 - Muse as a supported harness (`muse`): project skills in `.muse/skills/` with the workflow in `AGENTS.md`; global skills in `${MUSE_WORKSPACE:-~/workspace}/custom-skills/` with the workflow in `~/AGENTS.md`.
