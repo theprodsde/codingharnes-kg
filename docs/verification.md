@@ -45,7 +45,7 @@ Before each scenario, prepare the same clean fixture baseline in a fresh session
 
 For each scenario, record **pass**, **fail**, or **not verified**, with transcript/check evidence and follow-up in your existing test report. If loading is not observable, mark activation not verified even when the task result is correct. If automatic selection fails but explicit selection works, document that limitation and use explicit prompts; do not claim automatic support. Installer success alone cannot pass these scenarios.
 
-Initial cross-harness status (no behavioral tests have been executed):
+Cross-harness status summary (derived from the dated records below; a harness with no record is not verified):
 
 | Harness | Automatic selection | Explicit loading | Behavior / gates | Version and evidence |
 |---|---|---|---|---|
@@ -54,7 +54,7 @@ Initial cross-harness status (no behavioral tests have been executed):
 | Kiro | Not verified | Not verified | Not verified | Pending |
 | OpenCode | Not verified | Not verified | Not verified | Pending |
 | Hermes Agent | Not verified | Not verified | Not verified | Pending; record project trust state |
-| Muse | Not verified | Not verified | Not verified | Skill folder format (`<name>/SKILL.md` in `~/workspace/custom-skills/`) matches Muse custom-skill discovery; native activation not verified |
+| Muse | Not verified | Pass (2026-12-22) | Not verified | Skills discovered from `~/workspace/custom-skills/` and explicitly loaded/used in Muse sessions; see dated records. Automatic selection and fixture behavior scenarios not yet run |
 | Muse | Not verified | Not verified | Not verified | Pending; installer writes `.agents/skills/` |
 | Gemini CLI | Not verified | Not verified | Not verified | Pending; installer writes `.gemini/skills/` and shared `.agents/skills/` |
 | Windsurf | Not verified | Not verified | Not verified | Pending; installer writes `.windsurf/skills/` / `~/.codeium/windsurf/skills/` |
@@ -62,5 +62,20 @@ Initial cross-harness status (no behavioral tests have been executed):
 | Cursor / Grok | Not verified | Not verified | Not verified | Pending; one harness, `.cursor/skills/`, `grok` alias |
 
 Update this summary only from recorded scenario results. Evidence should include scenario, harness/version/model, OS, scope, skill source/version, loading mode, expected and actual behavior, command/transcript reference, result, and follow-up. Repeat after relevant harness/model/skill changes; one successful run does not establish future reliability.
+
+### Dated verification records
+
+One row per executed check. Record only what was actually observed, on the date it was observed; do not backfill a `pass` from installer success, a skill file existing on disk, or an agent claiming it used a skill. A harness with no row here is **not verified**, however plausible its support looks.
+
+| Date | Harness (version/model) | OS / scope | Check | Result | Evidence |
+|---|---|---|---|---|---|
+| 2026-12-22 | Muse (Muse Spark) | Linux VM / global (`~/workspace/custom-skills/`) | Skill discovery: installed skills are listed by the harness | Pass | The 19 shipped skills installed as custom skills appear in Muse's skills-on-hand listing with their descriptions, and are selectable by name |
+| 2026-12-22 | Muse (Muse Spark) | Linux VM / global (`~/workspace/custom-skills/`) | Explicit loading: named skills load and guide real work | Pass | `solid-tdd-craft`, `tdd-workflow`, `clean-code`, and companion skills were loaded by name and applied to real repository work (test-first installer/skill changes in this repository) on 2026-12-19 to 2026-12-22 |
+| 2026-12-22 | Muse (Muse Spark) | Linux VM / global | Automatic selection (unnamed request picks the skill) | Not verified | No controlled unnamed-request scenario has been run; discovery alone does not prove automatic selection |
+| 2026-12-22 | Muse (Muse Spark) | Linux VM / global | Fixture behavior/gate scenarios above | Not verified | Real project work followed the workflow, but the disposable-fixture scenarios in this document have not been executed as recorded checks |
+
+No other harness has a verification record yet: Claude Code, GitHub Copilot, Kiro, OpenCode, Hermes Agent, Muse, Gemini CLI, Windsurf, Cline, and Cursor/Grok are all **not verified** until someone runs the checks and adds a dated row. Installer tests passing in CI verify file placement only, not discovery or activation in any harness.
+
+To add a record, run the scenario in a fresh session and append a row with the date, harness and version/model, OS and install scope, the exact check, `pass` / `fail` / `not verified`, and concrete evidence (skill listing, transcript excerpt, or command output). Then update the summary table to match the newest record for that harness. A `fail` row is as valuable as a `pass`: keep it, note the follow-up, and only supersede it with a newer dated row.
 
 These scenarios are a repeatable evaluation protocol, not an automated test suite or proof that every future response will comply. Cross-harness behavioral results are not established by the installer tests; record only scenarios actually executed on the named versions. Project CI, measured performance budgets, and human review remain necessary.
