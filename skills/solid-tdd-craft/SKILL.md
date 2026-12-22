@@ -23,6 +23,7 @@ Use this skill as the entry point for engineering work. Load the relevant compan
 - `../configuration-secrets/SKILL.md` for runtime configuration, secret handling, and rotation.
 - `../observability-recovery/SKILL.md` for telemetry, alerts, runbooks, and recovery evidence.
 - `../data-privacy-retention/SKILL.md` for data minimization, lifecycle, sharing, and deletion.
+- `../commit-messages/SKILL.md` for writing or reviewing Git commit messages.
 - `../microservices-architecture/SKILL.md` or `../monolithic-architecture/SKILL.md` for architecture decisions.
 
 ## Core rules
@@ -53,6 +54,7 @@ Load only the companions relevant to the change, including when a companion was 
 | Configuration, flags, secret references or handling | Configuration and secrets |
 | Telemetry, health, alerts, incident or recovery behavior | Observability and recovery |
 | Sensitive data collection, sharing, retention or deletion | Data privacy and retention |
+| Commit messages or history wording | Commit messages |
 
 For full-stack work, follow the affected UI, server, and database paths together. Trace the new behavior from its real entry point to its observable result; ensure new helpers are actually wired into the application rather than unused or tested only in isolation.
 

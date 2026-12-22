@@ -43,7 +43,7 @@ Muse project skills are copied to `.muse/skills/`, a project-local copy Muse can
 
 ## Install on this machine
 
-Install all 19 skills and user-level instructions for the current operating-system account (not every account on the device):
+Install all 20 skills and user-level instructions for the current operating-system account (not every account on the device):
 
 ```powershell
 .\skill-install.ps1 -Scope Global
