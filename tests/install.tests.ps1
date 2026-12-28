@@ -28,7 +28,7 @@ function Assert-Workflow([string]$Path) {
 }
 
 function Assert-SkillSet([string]$SkillsRoot) {
-  foreach ($skill in @("solid-tdd-craft", "tdd-workflow", "solid-design", "clean-code", "code-review", "security-review", "production-readiness", "deployment", "microservices-architecture", "monolithic-architecture", "frontend-development", "backend-development", "database-production", "api-contracts", "authentication-authorization", "dependency-supply-chain", "configuration-secrets", "observability-recovery", "data-privacy-retention", "commit-messages")) {
+  foreach ($skill in @("solid-tdd-craft", "tdd-workflow", "solid-design", "clean-code", "code-review", "security-review", "production-readiness", "deployment", "microservices-architecture", "monolithic-architecture", "frontend-development", "backend-development", "database-production", "api-contracts", "authentication-authorization", "dependency-supply-chain", "configuration-secrets", "observability-recovery", "data-privacy-retention", "commit-messages", "requirements-acceptance", "architecture-decisions", "test-strategy", "ci-cd-pipeline", "infrastructure-as-code", "release-versioning", "problem-decomposition", "codebase-investigation", "debugging-diagnosis", "handling-uncertainty")) {
     $skillFile = Join-Path $SkillsRoot "$skill\SKILL.md"
     Assert-Exists $skillFile
     if ((Get-Content -LiteralPath $skillFile -Raw) -notmatch "(?m)^name: $([regex]::Escape($skill))\r?$") {
@@ -37,6 +37,8 @@ function Assert-SkillSet([string]$SkillsRoot) {
   }
   Assert-Exists (Join-Path $SkillsRoot "solid-tdd-craft\references\CHECKLIST.md")
   Assert-Exists (Join-Path $SkillsRoot "solid-tdd-craft\references\WORKFLOW.md")
+  Assert-Exists (Join-Path $SkillsRoot "solid-tdd-craft\references\EXAMPLES.md")
+  Assert-Exists (Join-Path $SkillsRoot "solid-tdd-craft\references\POLICY.md")
 }
 
 try {

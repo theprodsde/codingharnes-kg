@@ -35,6 +35,15 @@ Use this for performance investigations, optimizations, or changes with a materi
 
 Use `../frontend-development/SKILL.md`, `../backend-development/SKILL.md`, and `../database-production/SKILL.md` for the affected layer's measurements. Keep results in the existing report or benchmark workflow. Require missing performance evidence only when it is an applicable acceptance or release gate; do not introduce new benchmark infrastructure without approved scope.
 
+## STOP conditions
+
+- STOP if a required gate has no evidence. Readiness cannot be concluded from a checklist.
+- STOP if the evidence came from an earlier build, revision, or configuration than the one shipping.
+- STOP if you are about to mark missing evidence as passed, or not applicable without a reason.
+- STOP if readiness depends on a threshold, budget, or service objective the project has not agreed. Ask its owner.
+- STOP before treating local passing tests as proof of a deployment, backup, failover, or production objective.
+- STOP if an exception is needed. Only the authorized owner can grant one, with the residual risk recorded.
+
 ## Restrictions and readiness decision
 
 - Separate **ready**, **blocked**, and **not verified** items, with evidence and named follow-up checks.

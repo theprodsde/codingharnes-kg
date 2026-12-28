@@ -16,7 +16,7 @@ mkdir -p "$HOME/.claude"
 instruction='For any code change, follow the `solid-tdd-craft` skill and its companion skills; its Restrictions are mandatory.'
 printf 'Existing guidance\r\n%s\r\n' "$instruction" > "$HOME/.claude/CLAUDE.md"
 
-skills=(solid-tdd-craft tdd-workflow solid-design clean-code code-review security-review production-readiness deployment microservices-architecture monolithic-architecture frontend-development backend-development database-production api-contracts authentication-authorization dependency-supply-chain configuration-secrets observability-recovery data-privacy-retention commit-messages)
+skills=(solid-tdd-craft tdd-workflow solid-design clean-code code-review security-review production-readiness deployment microservices-architecture monolithic-architecture frontend-development backend-development database-production api-contracts authentication-authorization dependency-supply-chain configuration-secrets observability-recovery data-privacy-retention commit-messages requirements-acceptance architecture-decisions test-strategy ci-cd-pipeline infrastructure-as-code release-versioning problem-decomposition codebase-investigation debugging-diagnosis handling-uncertainty)
 
 assert_skill_set() {
   local root="$1"
@@ -27,6 +27,8 @@ assert_skill_set() {
   done
   test -f "$root/solid-tdd-craft/references/CHECKLIST.md"
   test -f "$root/solid-tdd-craft/references/WORKFLOW.md"
+  test -f "$root/solid-tdd-craft/references/EXAMPLES.md"
+  test -f "$root/solid-tdd-craft/references/POLICY.md"
 }
 
 assert_workflow() {

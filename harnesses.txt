@@ -1,0 +1,31 @@
+# Harness manifest - the single source of truth for harness names and paths.
+#
+# Every other place that names a harness or a skills directory is checked against
+# this file by tests/harness-manifest.tests.sh and tests/harness-manifest.tests.ps1:
+# the allowed-name lists in both installers and both uninstallers, the supported-harnesses
+# table in README.md, and the global-paths table in docs/installation.md.
+#
+# Changing a harness starts here. Update this file, run the manifest tests, and fix
+# whatever they report. Adding a harness also needs installer, uninstaller, and
+# installer-test changes; see docs/adding-a-harness.md.
+#
+# Fields, pipe-separated:
+#   id            name accepted by --harness / -Harness
+#   display       harness name as written in the documentation tables
+#   project       project-scope skills directory
+#   global        user-level skills directory, resolved to its default
+#   global_doc    user-level skills directory as documented, including override variables
+#   aliases       comma-separated extra accepted ids, or empty
+#
+# id|display|project|global|global_doc|aliases
+claude|Claude Code|.claude/skills/|~/.claude/skills/|~/.claude/skills/|
+copilot|GitHub Copilot|.github/skills/|~/.copilot/skills/|~/.copilot/skills/|
+kiro|Kiro|.kiro/skills/|~/.kiro/skills/|~/.kiro/skills/|
+opencode|OpenCode|.opencode/skills/|~/.config/opencode/skills/|~/.config/opencode/skills/|
+hermes|Hermes Agent|.hermes/skills/|~/.hermes/skills/|${HERMES_HOME:-~/.hermes}/skills/|
+muse|Muse|.muse/skills/|~/workspace/custom-skills/|${MUSE_WORKSPACE:-~/workspace}/custom-skills/|
+codex|Codex|.agents/skills/|~/.agents/skills/|~/.agents/skills/|
+gemini|Gemini CLI|.gemini/skills/|~/.gemini/skills/|~/.gemini/skills/|
+windsurf|Windsurf|.windsurf/skills/|~/.codeium/windsurf/skills/|~/.codeium/windsurf/skills/|
+cline|Cline|.cline/skills/|~/.cline/skills/|~/.cline/skills/|
+cursor|Cursor / Grok|.cursor/skills/|~/.cursor/skills/|~/.cursor/skills/|grok

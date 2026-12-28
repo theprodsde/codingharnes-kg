@@ -22,6 +22,14 @@ Use `../authentication-authorization/SKILL.md`, `../configuration-secrets/SKILL.
 7. Where affected, examine tenant isolation, session/cookie handling, CSRF and CORS policy, user-supplied outbound URLs, uploads, webhook authenticity/replay, and resource limits. CORS is not authorization; verify protections at the actual server entry point.
 8. Verify dependency advisories against the actual locked version and reachable usage, using approved tooling. Do not install scanners or upload private sources merely to complete a checklist.
 
+## STOP conditions
+
+- STOP if confirming a finding would require real credentials, a production system, or a destructive test. Report it as unconfirmed with the evidence you do have.
+- STOP before installing a scanner or uploading private source to complete a check.
+- STOP if you are about to call a system secure. This review reports findings; it does not certify.
+- STOP if an advisory applies to a version other than the one in the lockfile. Verify the locked version and reachable usage first.
+- STOP and name the owner if a finding depends on a policy decision that has not been made.
+
 ## Report
 
 - Report only actionable, verified findings, ordered by severity.

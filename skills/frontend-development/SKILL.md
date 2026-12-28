@@ -40,6 +40,14 @@ For implementation, follow `../solid-tdd-craft/SKILL.md` and its Restrictions, w
 - For full-stack features, use `../backend-development/SKILL.md` for server behavior and verify the client/server contract. Do not substitute mocked success for an unavailable integration check.
 - Where affected, test account/tenant changes with requests in flight, optimistic rejection, and a write whose response is lost. Verify the rendered result and persisted outcome through the actual screen/API boundary, not only callback invocations or snapshots.
 
+## STOP conditions
+
+- STOP if the new component is not rendered by a real route or parent. An unmounted component is not delivered.
+- STOP if interactive behavior is reachable by pointer but not by keyboard.
+- STOP if the accessibility target is unclear and you would otherwise invent one. Ask for the project's target.
+- STOP if user-controlled content would be inserted as raw HTML.
+- STOP if loading, empty, and error states for new data-driven UI are undefined.
+
 ## Review limits
 
 - Do not invent visual requirements when no design is supplied; match existing patterns and call out unresolved product decisions.

@@ -49,6 +49,14 @@ Use `../data-privacy-retention/SKILL.md` for sensitive data, retention, deletion
 - Capture query plans and measured latency against representative synthetic or approved anonymized data when query performance changes. Check pagination/result correctness as well as speed.
 - Distinguish a planned restore or failover procedure from a successfully rehearsed recovery. Record verified recovery objectives and blockers; do not run against live data to obtain evidence without authorization.
 
+## STOP conditions
+
+- STOP if a migration has not been checked against the versions that will run concurrently with it.
+- STOP if a migration drops, renames, or rewrites data and no recovery path exists.
+- STOP before running a migration, a schema change, or a query against production without explicit authorization.
+- STOP if a change could lock a large table and the downtime cost has not been accepted by an owner.
+- STOP if a query's behavior at production scale is unknown and you are relying on development-sized data.
+
 ## Restrictions
 
 - Do not run production migrations, destructive queries, exports, or restore procedures without explicit authorization and bounded scope.

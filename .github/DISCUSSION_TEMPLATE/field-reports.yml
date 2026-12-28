@@ -1,0 +1,37 @@
+title: "Field report: "
+labels: [field-report]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this category to discuss whether the skills actually change agent behavior on real work.
+
+        Open questions we cannot answer from inside the repository:
+
+        - Do the skills improve the quality of agent-written code, or mostly change how it is reported?
+        - Do the procedures and stop conditions help smaller models decide better, or just consume their context?
+        - Which skills earn their place, and which are never selected?
+
+        Negative and neutral results are wanted. "I used these for a month and could not tell the difference"
+        is a finding. Do not paste proprietary code, secrets, or customer data.
+  - type: input
+    id: harness
+    attributes:
+      label: Harness and model
+      placeholder: Claude Code, Sonnet 4.5 / Ollama, Qwen2.5-Coder 7B
+    validations:
+      required: true
+  - type: textarea
+    id: what_happened
+    attributes:
+      label: What you tried and what happened
+      description: The task, which skills were loaded, and what you observed. Comparisons with and without the skills are the most useful evidence.
+    validations:
+      required: true
+  - type: textarea
+    id: verdict
+    attributes:
+      label: Your read
+      description: Helped, made no difference, or got in the way — and why you think so.
+    validations:
+      required: true

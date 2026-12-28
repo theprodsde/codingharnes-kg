@@ -1,0 +1,84 @@
+name: Field report
+description: Tell us whether these skills actually helped on a real task, including when they did not
+title: "Field report: "
+labels: [field-report]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Two claims in this repository are **unverified**: that the skills improve the quality of agent-written code,
+        and that the procedures and stop conditions help smaller models decide better. We cannot test either from here.
+        A report that the skills made no difference, or got in the way, is as useful as a positive one — please file those too.
+
+        Do not paste proprietary code, secrets, or customer data. Describe the shape of the task instead.
+  - type: input
+    id: harness
+    attributes:
+      label: Harness and model
+      description: Which agent tool, and which model, including its approximate size if it is a small or local one.
+      placeholder: Claude Code, Sonnet 4.5 / Ollama, Qwen2.5-Coder 7B
+    validations:
+      required: true
+  - type: dropdown
+    id: claim
+    attributes:
+      label: Which claim are you reporting on
+      options:
+        - Code quality on a real task
+        - Small-model decision quality
+        - Both
+        - Neither, something else
+    validations:
+      required: true
+  - type: textarea
+    id: task
+    attributes:
+      label: The task
+      description: What you asked for, and roughly how big the change was. No proprietary detail needed.
+    validations:
+      required: true
+  - type: textarea
+    id: skills
+    attributes:
+      label: Skills involved
+      description: Which skills were loaded, and whether the agent picked them itself or you named them.
+      placeholder: solid-tdd-craft + tdd-workflow + backend-development; I named the entry skill only
+    validations:
+      required: true
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: Did it help
+      options:
+        - Clearly helped
+        - Slightly helped
+        - No noticeable difference
+        - Made it worse
+        - Cannot tell
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: What you observed
+      description: |
+        The most useful reports compare against something. Anything here helps, in rough order of value:
+        the same task run with and without the skills; a specific rule the agent followed or ignored;
+        a stop condition that fired correctly or fired when it should not have; an invented API that
+        codebase-investigation did or did not prevent.
+    validations:
+      required: true
+  - type: textarea
+    id: friction
+    attributes:
+      label: What got in the way
+      description: Rules that were unclear, too long, contradictory, or wrong for your project. Context exhausted by loading too much.
+    validations:
+      required: false
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: What would you change
+      description: A skill that is missing, a rule that should be split, a procedure step that is in the wrong order.
+    validations:
+      required: false

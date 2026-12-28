@@ -29,9 +29,21 @@ Use `../dependency-supply-chain/SKILL.md` for artifact/build trust, `../configur
 - Identify the artifact, configuration version, migration ordering, operator, and approved recovery path. Check rollback compatibility with data and external effects; do not assume redeploying an old artifact is safe.
 - Mark gates planned, verified, or blocked with evidence. Do not report post-release success before an authorized deployment and its observation checks actually occur.
 
+## STOP conditions
+
+- STOP if the rollout has no defined stop or rollback criteria. That decision belongs to the owner, not to the agent.
+- STOP if the artifact being deployed is not demonstrably the one that was tested.
+- STOP if a code rollback would not reverse the change, because of a migration or an external side effect, and no forward-recovery path exists.
+- STOP before any deploy, publish, live configuration change, or production migration without explicit authorization for that environment.
+- STOP if the release owner cannot see the alerts and dashboards the rollout gate depends on.
+
 ## Restrictions
 
 - Do not deploy, publish, change live configuration, or run production migrations without explicit authorization.
 - Never bypass required approvals, CI checks, security scans, or rollout gates.
 - Distinguish verified checks from assumptions; identify platform-specific checks that could not be run.
-- Do not disable alerts, broaden deployment identities, bypass artifact verification, or alter live secrets/flags to force rollout success. Missing rollback or stop criteria require an owner's decision before an affected live change.
+- Do not disable alerts to force a rollout to succeed.
+- Do not broaden deployment identities to force a rollout to succeed.
+- Do not bypass artifact verification to force a rollout to succeed.
+- Do not alter live secrets or flags to force a rollout to succeed.
+- Missing rollback or stop criteria require an owner's decision before an affected live change.

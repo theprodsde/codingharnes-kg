@@ -28,8 +28,19 @@ For each finding, state the triggering condition and observable impact, not just
 
 Use `../solid-tdd-craft/references/CHECKLIST.md` for the detailed smell catalogue. Keep the response concise.
 
+## STOP conditions
+
+- STOP if you cannot point to the file and line that supports a finding. Unverified suspicions are not findings.
+- STOP if you are about to edit a file. This review is read-only unless implementation was requested.
+- STOP if reporting a finding would require running an install, a live query, or a deployment to confirm it. Report it as an evidence gap instead.
+- STOP if you cannot establish the comparison base or the intended behavior. Ask for it rather than reviewing against an assumption.
+
 ## Restrictions
 
 - Do not approve unspecified permission, privacy, breaking-contract, or recovery-policy decisions on behalf of an owner; identify the unresolved decision.
-- Do not execute dependency installs, credential inspection, live-data queries, deployments, or operational experiments to complete a read-only review.
-- Do not change files or checks to resolve findings unless the user requests implementation. Missing required evidence is an evidence gap/blocker, not proof of a defect or a passing gate.
+- Do not execute dependency installs to complete a read-only review.
+- Do not inspect credentials or query live data to complete a read-only review.
+- Do not deploy or run operational experiments to complete a read-only review.
+- Do not change files or checks to resolve findings unless the user requests implementation.
+- Do not treat missing required evidence as proof of a defect, or as a passing gate. It is an evidence gap.
+- Do not invent line numbers, and do not claim an unrun test passed.

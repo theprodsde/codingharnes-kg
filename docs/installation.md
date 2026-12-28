@@ -45,7 +45,7 @@ Codex and Gemini CLI share `.agents/skills/` in project scope (and `~/.agents/sk
 
 ## Install on this machine
 
-Install all 20 skills and user-level instructions for the current operating-system account (not every account on the device):
+Install all 30 skills and user-level instructions for the current operating-system account (not every account on the device):
 
 ```powershell
 .\skill-install.ps1 -Scope Global
@@ -63,7 +63,7 @@ bash ./skill-install.sh --global
 | OpenCode | `~/.config/opencode/skills/` | `~/.config/opencode/AGENTS.md` |
 | Hermes Agent | `${HERMES_HOME:-~/.hermes}/skills/` | Not applicable |
 | Muse | `${MUSE_WORKSPACE:-~/workspace}/custom-skills/` | `~/AGENTS.md` |
-| Muse | `~/.agents/skills/` | Not applicable (project `AGENTS.md`) |
+| Codex | `~/.agents/skills/` | Not applicable (project `AGENTS.md`) |
 | Gemini CLI | `~/.gemini/skills/` and `~/.agents/skills/` | `~/.gemini/GEMINI.md` |
 | Windsurf | `~/.codeium/windsurf/skills/` | Not applicable |
 | Cline | `~/.cline/skills/` | Not applicable |
@@ -105,7 +105,86 @@ bash ./skill-install.sh --project . --harness kiro,claude
 bash ./skill-install.sh --global --harness copilot
 ```
 
-Each harness owns these files: Claude Code (`.claude/skills`, `CLAUDE.md`, `.claude/commands/review.md`), GitHub Copilot (`.github/skills`, `.github/copilot-instructions.md`, `.github/prompts/review.prompt.md`), Kiro (`.kiro/skills`, `.kiro/steering/craft.md`, `.kiro/steering/kiro-review.md`), OpenCode (`.opencode/skills`, `AGENTS.md`, `.opencode/commands/review.md`), Hermes Agent (`.hermes/skills`), Muse (`.muse/skills`, `AGENTS.md`), Muse (`.agents/skills`, `AGENTS.md`), Gemini CLI (`.gemini/skills`, `.agents/skills`, `GEMINI.md`), Windsurf (`.windsurf/skills`), Cline (`.cline/skills`), and Cursor/Grok (`.cursor/skills`, `AGENTS.md`). Global scope uses the paths in the table above. Project `AGENTS.md` is shared by OpenCode, Muse, Codex, and Cursor/Grok; uninstalling any of them removes the workflow lines from it. The shared `.agents/skills/` directory is different: the installer records a `.codingharnes-kg-codex` / `.codingharnes-kg-gemini` owner marker there, and uninstalling one of Codex/Gemini keeps the shipped skills while the other owner's marker remains, so one harness never deletes skills the other still uses. Your own skills in `.agents/skills/` are always kept.
+Each harness owns these files: Claude Code (`.claude/skills`, `CLAUDE.md`, `.claude/commands/review.md`), GitHub Copilot (`.github/skills`, `.github/copilot-instructions.md`, `.github/prompts/review.prompt.md`), Kiro (`.kiro/skills`, `.kiro/steering/craft.md`, `.kiro/steering/kiro-review.md`), OpenCode (`.opencode/skills`, `AGENTS.md`, `.opencode/commands/review.md`), Hermes Agent (`.hermes/skills`), Muse (`.muse/skills`, `AGENTS.md`), Codex (`.agents/skills`, `AGENTS.md`), Gemini CLI (`.gemini/skills`, `.agents/skills`, `GEMINI.md`), Windsurf (`.windsurf/skills`), Cline (`.cline/skills`), and Cursor/Grok (`.cursor/skills`, `AGENTS.md`). Global scope uses the paths in the table above. Project `AGENTS.md` is shared by OpenCode, Muse, Codex, and Cursor/Grok; uninstalling any of them removes the workflow lines from it. The shared `.agents/skills/` directory is different: the installer records a `.codingharnes-kg-codex` / `.codingharnes-kg-gemini` owner marker there, and uninstalling one of Codex/Gemini keeps the shipped skills while the other owner's marker remains, so one harness never deletes skills the other still uses. Your own skills in `.agents/skills/` are always kept.
+
+## Confirm the install worked
+
+The installer printing `Skills -> ...` means files were written. It does not mean your harness found them. Do these three checks, in order, after any install:
+
+1. **Files landed.** Confirm `<skills dir>/solid-tdd-craft/SKILL.md` exists at the path your harness uses, from the tables above. Keep the full `<skill-id>/SKILL.md` folder structure; a bare `SKILL.md` is not discovered.
+2. **Start a new session.** Harnesses read the skills directory at startup. A running session will not see a new install.
+3. **The harness lists the skill.** Use the listing for your harness, then load one explicitly:
+
+| Harness | Check discovery | Then load one |
+|---|---|---|
+| Claude Code | Type `/` and look for the skill IDs | `/tdd-workflow` |
+| GitHub Copilot | `/skills list` in Copilot CLI, where the version supports it | `Use the tdd-workflow skill ...` |
+| Kiro | Type `/` and look for the skill list | `/database-production` |
+| OpenCode | No listing; skills are advertised to the agent | `Use the deployment skill ...` |
+| Hermes Agent | No listing; project skills need `hermes skills trust` first | `Use database-production to review this migration.` |
+| Muse | Check the skills-on-hand listing | `Use the clean-code skill ...` |
+| Codex | No listing | `Use the tdd-workflow skill ...` |
+| Gemini CLI | No listing | `Use the tdd-workflow skill ...` |
+| Windsurf | No listing | `Use the code-review skill ...` |
+| Cline | No listing | `Use the tdd-workflow skill ...` |
+| Cursor / Grok | No listing | `Use the tdd-workflow skill ...` |
+
+If the skill does not appear, see [Troubleshooting](usage.md#troubleshooting).
+
+**What this does and does not establish.** Passing all three shows the harness can find and load a skill when told to. It does not show the harness selects skills automatically, nor that the guidance changes the agent's output. Those need the [harness acceptance scenarios](verification.md#harness-acceptance-scenarios). Naming a skill, or an agent saying it used one, is not loading evidence. Only Muse has a recorded verification so far; treat every other harness as unverified until you add a [dated record](verification.md#dated-verification-records).
+
+## Harness versions
+
+Skill support is version-dependent in every harness, and the required version is **not recorded in this repository for any of them**. Do not assume your installed version supports skills.
+
+Before reporting a problem, establish your harness version and whether that version supports `SKILL.md` folders, using the harness's own documentation from [Official guides](#github-copilot-and-github-hosted-agents) — not a blog post. Then record it:
+
+- In a [dated verification record](verification.md#dated-verification-records), which already asks for harness version and model.
+- In a [bug report](https://github.com/theprodsde/codingharnes-kg/issues/new?template=bug_report.yml), whose Environment field asks for harness and version.
+
+If you confirm a minimum version from official documentation, please open a pull request adding it here. A verified minimum version is more useful to the next person than any amount of troubleshooting prose.
+
+## Project and user-level scope together
+
+The two scopes are independent. Installing one never removes or rewrites the other, and nothing in the installers detects that the other is present:
+
+- A project install writes into the repository and is shared with everyone who checks it out.
+- A machine-wide install writes under your user profile and applies to every project you open.
+- Installing both leaves two copies of each skill on disk, at different paths.
+
+**Which copy a harness prefers when both exist is harness-specific and is not verified here.** Most harnesses that support both scopes prefer the project copy, but this repository has no recorded evidence for that in any harness, so do not rely on it. Two practical consequences:
+
+- If a project copy and a user-level copy differ, you may not be able to tell which one produced a given answer. Keep them in step, or install only one scope.
+- After changing the canonical `skills/` tree, rerun the installer for **every** scope and project that should receive the update. See [Keeping installed copies up to date](#keeping-installed-copies-up-to-date).
+
+To remove just one scope, pass the matching scope to the uninstaller; see [Uninstall](#uninstall).
+
+## Keeping installed copies up to date
+
+**Installed copies are snapshots. They do not synchronize.** The installers copy files; there is no link back to this repository, so a copy installed last month still holds last month's skills.
+
+Rerun the installer after you pull this repository, change a skill, or add one:
+
+```powershell
+.\skill-install.ps1 -Scope Global
+.\skill-install.ps1 -Target "C:\work\my-project"
+```
+
+```bash
+bash ./skill-install.sh --global
+bash ./skill-install.sh --project /path/to/my-project
+```
+
+Matching skill files are overwritten, so a rerun upgrades an existing install in place. Then start a new session so the harness rediscovers them. Review generated changes before committing a project-scoped update, and do not update unrelated profiles or trust settings implicitly.
+
+To check whether a copy is current, compare its skill count with this repository's `skills/` directory:
+
+```bash
+ls ~/.claude/skills | wc -l
+ls ./skills | wc -l
+```
+
+A smaller count means the install predates skills added since. Skills removed from this repository are not deleted by a rerun; use the uninstaller for that.
 
 ## Uninstall
 
@@ -145,7 +224,7 @@ bash /path/to/solid-tdd-craft/skill-install.sh .
 
 Review the generated files before committing. For skills from other GitHub repositories, GitHub CLI also provides `gh skill search`, `gh skill preview`, and `gh skill install` (public preview; check `gh skill --help` for the installed version). Preview unfamiliar skills before installing or enabling their tools.
 
-Official guides: [GitHub Copilot Agent Skills](https://docs.github.com/en/copilot/concepts/agents/about-agent-skills), [Claude Code Skills](https://code.claude.com/docs/en/skills), [Kiro Agent Skills](https://kiro.dev/docs/skills/), [OpenCode Skills](https://opencode.ai/docs/skills/), [Hermes Agent Skills](https://hermesagent.nousresearch.com/docs/user-guide/features/skills/), [Windsurf Skills](https://docs.windsurf.com/windsurf/cascade/skills), [Cline](https://docs.cline.bot), [Cursor](https://docs.cursor.com), [Muse](https://github.com/openai/codex), and [Gemini CLI](https://github.com/google-gemini/gemini-cli).
+Official guides: [GitHub Copilot Agent Skills](https://docs.github.com/en/copilot/concepts/agents/about-agent-skills), [Claude Code Skills](https://code.claude.com/docs/en/skills), [Kiro Agent Skills](https://kiro.dev/docs/skills/), [OpenCode Skills](https://opencode.ai/docs/skills/), [Hermes Agent Skills](https://hermesagent.nousresearch.com/docs/user-guide/features/skills/), [Windsurf Skills](https://docs.windsurf.com/windsurf/cascade/skills), [Cline](https://docs.cline.bot), [Cursor](https://docs.cursor.com), [Codex](https://github.com/openai/codex), and [Gemini CLI](https://github.com/google-gemini/gemini-cli).
 
 On Windows, a device policy may block unsigned PowerShell scripts. If that happens, use the Bash installer from Git Bash if available, or follow your administrator's approved script-signing policy; do not change the machine's execution policy just to run the installer.
 

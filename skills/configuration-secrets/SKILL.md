@@ -21,6 +21,14 @@ Use when environment variables, feature flags, configuration schemas, secret ref
 5. Keep old/new application configuration compatible during rollout. For feature flags, define ownership, safe defaults, failure behavior, rollout scope, and removal criteria. A feature flag is not authorization.
 6. Distinguish build-time substitution from runtime configuration. Browser-exposed build values are public and often require rebuilding to change; a deployment environment variable may not change an already-built bundle. Use the existing runtime-config mechanism when available and keep flags consistent across server rendering and client hydration.
 
+## STOP conditions
+
+- STOP if a secret would be written into code, a client bundle, a log, an error message, a test fixture, or version control.
+- STOP before changing a live setting, flag, or credential without explicit authorization.
+- STOP if a new required setting would break currently running versions during rollout.
+- STOP if you cannot tell whether a value is build-time or runtime configuration. Establish it before relying on it.
+- STOP if rotation would invalidate credentials still in use and no overlap plan exists.
+
 ## Restrictions
 
 - Do not read, print, copy, or modify real secrets or private environment files merely to investigate configuration; use names, schemas, and sanitized diagnostics.

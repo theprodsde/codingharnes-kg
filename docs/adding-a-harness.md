@@ -21,7 +21,19 @@ If the tool reads `AGENTS.md` for instructions, the installer already writes tha
 
 If the tool has no skill support, say so in the issue. Rules-only tools need a different design, and that should be agreed before writing code.
 
-## 2. Change the installers and uninstallers
+## 2. Add it to the harness manifest
+
+Start with [`harnesses.txt`](../../harnesses.txt) in the repository root. It is the single source of truth for harness ids, display names, and skills directories, and `tests/harness-manifest.tests.sh` / `.ps1` check it against the allowed-name lists in all four scripts, the README table, and the table in `docs/installation.md`.
+
+Add one pipe-separated row, then run the manifest tests and fix whatever they report:
+
+```bash
+bash ./tests/harness-manifest.tests.sh
+```
+
+Use the `global_doc` field when the documented path includes an override variable, as Hermes and Muse do. Put any extra accepted id, such as `grok` for Cursor, in the `aliases` field. If you change the number of harnesses, the prose counts in `README.md` and `docs/installation.md` must change too; the manifest tests check that.
+
+## 3. Change the installers and uninstallers
 
 Each script has one block for project scope and one for global scope, grouped by harness. Add the harness name to the allowed list (`HARNESS_NAMES` in the Bash scripts, the `-Harness` `ValidateSet` in the PowerShell scripts), then add a block guarded by `has_harness <name>` (Bash) or `Test-Harness <name>` (PowerShell) in both scopes of all four scripts:
 
@@ -31,11 +43,11 @@ Each script has one block for project scope and one for global scope, grouped by
 
 If the tool supports a home-directory override variable, validate it as an absolute path the same way `KIRO_HOME` is handled. If two harnesses share one skills directory (Codex and Gemini share `.agents/skills/`), record an owner marker per harness on install and only remove the shipped skills on uninstall when no owner marker remains, so uninstalling one harness cannot delete skills another still uses; cover both uninstall orders in the tests.
 
-## 3. Update the tests
+## 4. Update the tests
 
 In `tests/install.tests.*` and `tests/uninstall.tests.*`, add assertions that the new skills directory receives the full skill set after both a project and a global install, that it is removed by the uninstaller, and that `--harness`/`-Harness` selects it alone. Copy the existing checks for another harness. Run both suites; CI runs them on Windows and Linux.
 
-## 4. Update the docs
+## 5. Update the docs
 
 - The harness tables in `README.md` and `docs/installation.md`.
 - How to invoke a skill in that tool, in `docs/usage.md`.
@@ -43,7 +55,7 @@ In `tests/install.tests.*` and `tests/uninstall.tests.*`, add assertions that th
 - Add the new folders to `.gitignore`, so installing into this repository doesn't create untracked files.
 - A line in `CHANGELOG.md` under `Unreleased`.
 
-## 5. Prove it works
+## 6. Prove it works
 
 Install into a scratch project, open it in the tool, and start a new session. Record in the pull request:
 

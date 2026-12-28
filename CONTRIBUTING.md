@@ -2,6 +2,8 @@
 
 Thanks for helping improve these skills. By participating you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
+By submitting a contribution you agree that it is licensed under the [Apache License 2.0](LICENSE), the same licence this project distributes under. Do not contribute material you cannot license on those terms.
+
 ## Where things live
 
 | Path | Purpose |
@@ -10,7 +12,8 @@ Thanks for helping improve these skills. By participating you agree to follow th
 | `commands/` | Review command templates the installers copy per harness. |
 | `skill-install.ps1`, `skill-install.sh` | Installers for Windows PowerShell and Bash. |
 | `skill-uninstall.ps1`, `skill-uninstall.sh` | Uninstallers that reverse the installers. |
-| `tests/` | Installer integration tests for both shells. |
+| `harnesses.txt` | Single source of truth for harness ids, names, and skills paths. Change a harness here first. |
+| `tests/` | Installer integration tests for both shells, plus the harness manifest checks. |
 | `docs/` | Installation, usage, quality controls, and verification guides. |
 | `.versions/` | Historical snapshots. Not installed; do not edit. |
 | `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `.kiro/steering/craft.md` | Instructions for agents working on this repository. Tracked. |
@@ -20,6 +23,8 @@ New here? Start with an issue labeled [`good first issue`](https://github.com/th
 
 - [Creating a skill](docs/creating-skills.md): write a `SKILL.md` and try it in your own harness.
 - [Adding a harness](docs/adding-a-harness.md): teach both installers about a new agent tool.
+
+**The most valuable contribution needs no code.** Whether these skills actually improve agent output, and whether the procedures and stop conditions help smaller models, are unverified claims — see [the open question](README.md#open-question-does-this-actually-work). File a [field report](https://github.com/theprodsde/codingharnes-kg/issues/new?template=field_report.yml) after using them on real work. Reports that they changed nothing, or got in the way, are wanted: they tell us what to cut.
 
 ## Changing a skill
 

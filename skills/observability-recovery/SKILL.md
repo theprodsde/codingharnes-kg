@@ -21,6 +21,14 @@ Use when runtime failure behavior, telemetry, alerting, health signals, incident
 5. Define disable, rollback, forward-fix, replay, restore, or failover steps appropriate to durable state and external side effects. Include prerequisites, permission scope, safe stop criteria, data-loss limits, and how recovery success is verified.
 6. Record recovery objectives and measured rehearsals where required. Replica availability or a scheduled backup is not evidence of a successful restore; use `../database-production/SKILL.md` for database recovery.
 
+## STOP conditions
+
+- STOP if a new alert has no owner and no documented action. An alert nobody acts on is noise.
+- STOP if a signal would include secrets, personal data, or unbounded cardinality.
+- STOP if an alert threshold would have to be invented. Ask for the project's service objective.
+- STOP before disabling, silencing, or widening an alert to reduce noise during a change.
+- STOP if recovery is claimed but the restore or failover path has not actually been exercised.
+
 ## Restrictions
 
 - Do not suppress actionable errors, mark failed work successful, disable alerts, erase incident evidence, or waive recovery gates to claim availability.

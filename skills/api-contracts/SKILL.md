@@ -21,6 +21,14 @@ Use for public or internal HTTP/RPC interfaces, webhooks, and event schemas. Fol
 5. Use the established deprecation process for approved breaking changes: consumer migration, overlap period, version routing, monitoring, and recovery. Update affected callers together where coordinated rollout is intended.
 6. Define wire representations for precision-sensitive numbers, identifiers, timestamps/time zones, and absent versus null values. Verify round trips through actual consumers, especially across languages; matching server and client type names do not prove matching serialization semantics.
 
+## STOP conditions
+
+- STOP if you cannot identify the contract's consumers. Ask who they are before changing the shape.
+- STOP if the change is breaking and no migration plan or overlap period has been approved.
+- STOP before assuming an internal API has no consumers.
+- STOP before hand-editing a generated client that the repository regenerates.
+- STOP if compatibility depends on a strictness behavior you have not checked in an actual consumer.
+
 ## Restrictions
 
 - Do not rename/remove fields, strengthen input requirements, change response semantics, or alter event meaning without explicit approval of the breaking scope and migration plan.

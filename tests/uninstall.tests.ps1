@@ -6,7 +6,7 @@ $originalKiroHome = $env:KIRO_HOME
 $originalHermesHome = $env:HERMES_HOME
 $originalXdgConfigHome = $env:XDG_CONFIG_HOME
 $originalMuseWorkspace = $env:MUSE_WORKSPACE
-$skills = @("solid-tdd-craft", "tdd-workflow", "solid-design", "clean-code", "code-review", "security-review", "production-readiness", "deployment", "microservices-architecture", "monolithic-architecture", "frontend-development", "backend-development", "database-production", "api-contracts", "authentication-authorization", "dependency-supply-chain", "configuration-secrets", "observability-recovery", "data-privacy-retention", "commit-messages")
+$skills = @("solid-tdd-craft", "tdd-workflow", "solid-design", "clean-code", "code-review", "security-review", "production-readiness", "deployment", "microservices-architecture", "monolithic-architecture", "frontend-development", "backend-development", "database-production", "api-contracts", "authentication-authorization", "dependency-supply-chain", "configuration-secrets", "observability-recovery", "data-privacy-retention", "commit-messages", "requirements-acceptance", "architecture-decisions", "test-strategy", "ci-cd-pipeline", "infrastructure-as-code", "release-versioning", "problem-decomposition", "codebase-investigation", "debugging-diagnosis", "handling-uncertainty")
 
 function Assert-Absent([string[]]$Paths) {
   foreach ($path in $Paths) { if (Test-Path -LiteralPath $path) { throw "Expected removed: $path" } }

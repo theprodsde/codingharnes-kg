@@ -22,6 +22,14 @@ For implementation, follow `../solid-tdd-craft/SKILL.md` and its Restrictions; a
 9. Specify event versioning, producer/consumer rollout order, retention, dead-letter handling, and replay ownership. Use the established outbox/inbox or equivalent durability pattern when database writes and messaging must remain consistent; do not claim end-to-end exactly-once behavior without proving its scope.
 10. Propagate request deadlines and bound total retry amplification across layers. Define overload/backpressure and dependency degradation behavior; test whether one failing service can exhaust shared resources.
 
+## STOP conditions
+
+- STOP if a proposed service boundary has no independent data ownership or no independent reason to change.
+- STOP if two services would share a database table for writes.
+- STOP if a synchronous call chain would make one service's availability depend on several others, with no fallback.
+- STOP if distributed infrastructure is being introduced without evidence the current structure cannot meet the requirement.
+- STOP if a cross-service operation needs a transaction and no compensation or idempotency design exists.
+
 ## Verification
 
 - Test service behavior and contract compatibility; test failure paths such as timeouts, duplicate messages, unavailable dependencies, and retries.

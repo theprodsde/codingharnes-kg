@@ -36,6 +36,14 @@ Load `../api-contracts/SKILL.md` for API/event changes, `../authentication-autho
 - For changed caches, define key scope, size/eviction, freshness, invalidation, and behavior on outage. Prevent hot-key or simultaneous-expiry stampedes using established bounded mechanisms. Test cold and warm caches and multiple instances; do not trade authorization or consistency for speed.
 - Budget connection/thread pools and worker concurrency across replicas, autoscaling, and overlapping deployments against downstream capacity. Scaling application instances must not exhaust the database or an external provider. Verify headroom and backlog recovery against agreed objectives rather than increasing pool sizes speculatively.
 
+## STOP conditions
+
+- STOP if the new handler, job, or route is not reachable from the real application. An unregistered component is not delivered.
+- STOP if authorization for a new entry point has not been decided. Ask rather than defaulting to open.
+- STOP if a write can be retried and the duplicate-effect behavior is undefined.
+- STOP if an error path returns a success-shaped response.
+- STOP if the change needs a new dependency, a schema change, or a public contract change without approval.
+
 ## Restrictions
 
 - Do not bypass boundary validation or server authorization, expose undocumented data, or acknowledge failed/non-durable work as successful.

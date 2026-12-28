@@ -37,6 +37,15 @@ Repeat for the next behavior. A bug fix starts with a test that reproduces the b
 - Ensure test fixtures and mocks do not implement the feature themselves or bypass the registration/boundary under test. Assert externally observable outcomes, including durable state or rendered UI where relevant; snapshots, import checks, and mocked call counts alone do not prove the requested journey works.
 - Keep asynchronous tests deterministic using the repository's clocks, synchronization, and isolated resources. Await assertions and cleanup; do not hide timing failures with arbitrary sleeps or automatic retries of failing tests.
 
+## STOP conditions
+
+- STOP if the test failed for a setup, import, or unavailable-service reason. That is not a red step; fix the wiring and get a real assertion failure first.
+- STOP if you are about to write production code and no test is currently failing for it.
+- STOP if you cannot name the observable outcome the test asserts.
+- STOP if the required test tooling cannot run. Report the blocker instead of implementing untested behavior.
+- STOP if making the test pass would require a new dependency, a public API change, or a schema change. Those need approval.
+- STOP if the only way to get a green suite is to change or remove an existing test you were not asked to change.
+
 ## Verification
 
 - Run the smallest relevant test command after each change, then the broader required checks when appropriate.

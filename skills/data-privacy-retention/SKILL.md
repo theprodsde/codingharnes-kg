@@ -21,6 +21,14 @@ Use when data collection, classification, visibility, export, external processin
 5. Include search indexes, caches, queued work, replicas, exports, third-party copies, and backup expiry in the policy-defined lifecycle. Document limitations for immutable backups and ensure authorized restore does not silently reintroduce data that must remain deleted.
 6. Use synthetic or approved anonymized fixtures. Preserve policy constraints when adding telemetry, analytics, support diagnostics, or test datasets; verify approved destination, purpose, and residency before new sharing.
 
+## STOP conditions
+
+- STOP if the change would collect, store, or transmit personal data the task did not ask for.
+- STOP if personal data would reach a log, a trace, an analytics event, an error report, or a third party.
+- STOP if a retention or deletion period is not documented by the project. Ask its owner; do not choose one.
+- STOP before changing what is collected, shared, or retained as an incidental fix.
+- STOP if deletion would leave copies in backups, caches, exports, or downstream systems with no reconciliation plan.
+
 ## Restrictions
 
 - Do not collect extra personal data, extend retention, change residency, add processors, or broaden access without explicit policy-owner approval of that scope.

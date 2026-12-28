@@ -35,7 +35,28 @@ body:
     id: env
     attributes:
       label: Environment
-      description: OS, shell and version, harness and version.
+      description: OS, shell and version, harness and version. No minimum harness version is recorded yet, so the version matters.
       placeholder: Windows 11, PowerShell 5.1, Claude Code 1.x
     validations:
       required: true
+  - type: dropdown
+    id: confirmed
+    attributes:
+      label: How far did the confirm steps get
+      description: From docs/installation.md, "Confirm the install worked". This tells us whether the files or the discovery is at fault.
+      options:
+        - Files did not land at the expected path
+        - Files landed, but the harness does not list the skill in a new session
+        - The harness lists the skill, but loading it does not work
+        - The skill loads, but the guidance was not followed
+        - Not applicable / not an install problem
+    validations:
+      required: true
+  - type: input
+    id: scope
+    attributes:
+      label: Install scope
+      description: Project, machine-wide, or both. If both, say which copy you expected to be used.
+      placeholder: Global only / project only / both
+    validations:
+      required: false

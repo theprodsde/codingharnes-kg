@@ -2,7 +2,7 @@
 
 A skill is a folder with a `SKILL.md` file in it. The agent reads the file's short description to decide when the skill applies, then loads the full text when it needs it. This repository follows the [Agent Skills format](https://github.com/agentskills/agentskills), so the same folder works in every supported harness.
 
-This guide takes about 15 minutes. You need Git, a text editor, and at least one harness installed (for example Claude Code, GitHub Copilot, Kiro, OpenCode, Hermes Agent, Muse, Muse, Gemini CLI, Windsurf, Cline, or Cursor/Grok).
+This guide takes about 15 minutes. You need Git, a text editor, and at least one harness installed (for example Claude Code, GitHub Copilot, Kiro, OpenCode, Hermes Agent, Muse, Codex, Gemini CLI, Windsurf, Cline, or Cursor/Grok).
 
 ## 1. Get the repository
 
@@ -36,11 +36,22 @@ description: Write clear Git commit messages. Use when committing changes or rev
 
 Follow `../solid-tdd-craft/SKILL.md` and its Restrictions.
 
+## Procedure
+
+1. Read the staged diff; the message describes what is staged, not what you intended.
+2. Check it is one logical change. If not, split it before writing a message.
+3. Write the imperative subject, under 72 characters, no trailing period.
+
 ## Rules
 
 - Start the subject with an imperative verb ("Add", "Fix"), under 72 characters.
 - Explain why in the body when the reason is not obvious from the diff.
 - One logical change per commit.
+
+## STOP conditions
+
+- STOP if the subject needs "and" to describe the change. Split the commit.
+- STOP if a secret or personal datum would enter the message.
 
 ## Verification
 
@@ -50,9 +61,12 @@ Follow `../solid-tdd-craft/SKILL.md` and its Restrictions.
 Tips for a good skill:
 
 - **Description.** Say what the skill does and when to use it. This one sentence decides whether the agent picks the skill up, so name the situations ("when committing", "for database migrations").
-- **Rules.** Write instructions the agent can act on and check. "Keep functions under 40 lines" works better than "write clean code".
+- **Procedure.** Give ordered, imperative steps when the work has an order. One action per step. Weaker models follow a numbered procedure far more reliably than a paragraph describing the same thing.
+- **Rules.** Write instructions the agent can act on and check. "Keep functions under 40 lines" works better than "write clean code". Keep one rule per bullet — a bullet bundling four prohibitions tends to be followed on one of them.
+- **STOP conditions.** Name the situations where the agent must stop and report instead of proceeding: missing approval, an unverified API, an invented threshold. This is the difference between guidance an agent can act on and guidance it can rationalize around.
 - **Verification.** End with how to prove the work is done: a command, a test, or an observable result.
 - **Size.** Keep `SKILL.md` focused. Put long checklists in a `references/` subfolder and link to them, as `skills/solid-tdd-craft/` does.
+- **Examples.** Where a rule is easy to state and hard to apply, add a contrasting example — output that satisfies the rule next to output that looks similar and does not. See [references/EXAMPLES.md](../skills/solid-tdd-craft/references/EXAMPLES.md).
 
 ## 4. Install it into a scratch project
 

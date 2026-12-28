@@ -21,6 +21,14 @@ Use for package manifests, lockfiles, build plugins, CI actions, base images, or
 4. Assess relevant advisories and license obligations against the actual resolved version and usage. Record evidence and the approved mitigation or exception process; do not treat an unavailable scanner as a clean scan.
 5. Remove an obsolete dependency only after checking imports, runtime registration, build use, and generated artifacts. Verify the replacement is used by the application, not just added to its manifest.
 
+## STOP conditions
+
+- STOP before adding a dependency without approval, including a transitive upgrade that changes a major version.
+- STOP if the lockfile would not be updated, or would be updated by hand.
+- STOP if the package, registry, or action is not the one the project already trusts.
+- STOP if an advisory is unresolved and you cannot show the vulnerable path is unreachable.
+- STOP before pinning to a mutable tag, or removing a pin, to make a build pass.
+
 ## Restrictions
 
 - Do not run arbitrary remote installation scripts, add unapproved registries, disable integrity/signature/TLS checks, or use force/ignore flags to bypass dependency safeguards.

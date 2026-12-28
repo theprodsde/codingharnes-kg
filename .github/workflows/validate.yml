@@ -18,6 +18,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Check harness manifest
+        shell: powershell
+        run: .\tests\harness-manifest.tests.ps1
       - name: Test Windows PowerShell installer
         shell: powershell
         run: |
@@ -35,6 +38,7 @@ jobs:
       - name: Check syntax and test Bash installer
         shell: bash
         run: |
-          bash -n ./skill-install.sh ./skill-uninstall.sh ./tests/install.tests.sh ./tests/uninstall.tests.sh
+          bash -n ./skill-install.sh ./skill-uninstall.sh ./tests/install.tests.sh ./tests/uninstall.tests.sh ./tests/harness-manifest.tests.sh
+          bash ./tests/harness-manifest.tests.sh
           bash ./tests/install.tests.sh
           bash ./tests/uninstall.tests.sh

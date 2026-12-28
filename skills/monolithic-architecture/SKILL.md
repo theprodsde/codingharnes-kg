@@ -20,6 +20,13 @@ For implementation, follow `../solid-tdd-craft/SKILL.md` and its Restrictions; k
 7. Test module behavior and important integration boundaries. Avoid requiring a full production-like environment for every fast feedback test.
 8. Keep scheduled jobs and external side effects safe under concurrent instances and restarts. A single deployable does not imply single execution or make external operations part of its database transaction.
 
+## STOP conditions
+
+- STOP if a module would reach into another module's internals instead of its published interface.
+- STOP if a new shared "common" or "utils" area would collect unrelated responsibilities.
+- STOP if extraction is being proposed without the evidence this skill's split criteria require.
+- STOP if a change would make one module's tests depend on another module's database state.
+
 ## Verification
 
 - Use existing dependency/import checks to enforce module boundaries when available; inspect affected callers and test public module behavior rather than private internals.

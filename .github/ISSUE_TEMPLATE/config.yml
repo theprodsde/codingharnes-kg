@@ -3,3 +3,6 @@ contact_links:
   - name: Report a security vulnerability
     url: https://github.com/theprodsde/codingharnes-kg/security/advisories/new
     about: Report vulnerabilities privately. Do not open a public issue.
+  - name: Does this actually work? Field reports and discussion
+    url: https://github.com/theprodsde/codingharnes-kg/discussions
+    about: Share whether the skills changed anything on a real task, including when they did not.

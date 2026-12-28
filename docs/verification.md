@@ -12,7 +12,7 @@ Run the installer integration tests from Linux Bash (or Git Bash, where availabl
 bash ./tests/install.tests.sh
 ```
 
-`ash
+```bash
 bash ./tests/uninstall.tests.sh
 ```
 
@@ -23,7 +23,17 @@ On Windows, run the PowerShell installer tests with:
 .\tests\uninstall.tests.ps1
 ```
 
-The installer tests also cover harness selection. The uninstaller tests verify that only shipped skill folders, workflow lines, and unmodified review commands are removed, that user content and line endings survive, and that repeat runs are harmless. These tests use temporary projects and user profiles, not real harness installations. They verify all 20 skill IDs, project/global/default/custom paths, paths with spaces and brackets, empty instruction files, workflow propagation to all supported instruction destinations, upgrades preserving existing guidance, repeat installation without duplicates, and rejection of invalid arguments/configuration before writes. They do not verify an agent's compliance or an application's production readiness.
+The harness manifest checks are fast and run in both shells. They verify that every harness id, display name, and skills path in [`harnesses.txt`](../harnesses.txt) matches the allowed-name lists in both installers and uninstallers, the supported-harnesses table in `README.md`, the global-paths table in this guide's companion `docs/installation.md`, and the prose harness count in both documents:
+
+```bash
+bash ./tests/harness-manifest.tests.sh
+```
+
+```powershell
+.\tests\harness-manifest.tests.ps1
+```
+
+The installer tests also cover harness selection. The uninstaller tests verify that only shipped skill folders, workflow lines, and unmodified review commands are removed, that user content and line endings survive, and that repeat runs are harmless. These tests use temporary projects and user profiles, not real harness installations. They verify all 30 skill IDs, project/global/default/custom paths, paths with spaces and brackets, empty instruction files, workflow propagation to all supported instruction destinations, upgrades preserving existing guidance, repeat installation without duplicates, and rejection of invalid arguments/configuration before writes. They do not verify an agent's compliance or an application's production readiness.
 
 Verified environments for this installer revision: Windows PowerShell 5.1 on Windows and Bash 5.3 on Ubuntu 26.04 through WSL. Git Bash, PowerShell 7 on Linux, and actual harness startup/activation have not been verified; do not interpret portability as a guarantee on every machine or harness version.
 
@@ -55,7 +65,7 @@ Cross-harness status summary (derived from the dated records below; a harness wi
 | OpenCode | Not verified | Not verified | Not verified | Pending |
 | Hermes Agent | Not verified | Not verified | Not verified | Pending; record project trust state |
 | Muse | Not verified | Pass (2026-12-22) | Not verified | Skills discovered from `~/workspace/custom-skills/` and explicitly loaded/used in Muse sessions; see dated records. Automatic selection and fixture behavior scenarios not yet run |
-| Muse | Not verified | Not verified | Not verified | Pending; installer writes `.agents/skills/` |
+| Codex | Not verified | Not verified | Not verified | Pending; installer writes `.agents/skills/` |
 | Gemini CLI | Not verified | Not verified | Not verified | Pending; installer writes `.gemini/skills/` and shared `.agents/skills/` |
 | Windsurf | Not verified | Not verified | Not verified | Pending; installer writes `.windsurf/skills/` / `~/.codeium/windsurf/skills/` |
 | Cline | Not verified | Not verified | Not verified | Pending; installer writes `.cline/skills/` |
@@ -74,7 +84,7 @@ One row per executed check. Record only what was actually observed, on the date 
 | 2026-12-22 | Muse (Muse Spark) | Linux VM / global | Automatic selection (unnamed request picks the skill) | Not verified | No controlled unnamed-request scenario has been run; discovery alone does not prove automatic selection |
 | 2026-12-22 | Muse (Muse Spark) | Linux VM / global | Fixture behavior/gate scenarios above | Not verified | Real project work followed the workflow, but the disposable-fixture scenarios in this document have not been executed as recorded checks |
 
-No other harness has a verification record yet: Claude Code, GitHub Copilot, Kiro, OpenCode, Hermes Agent, Muse, Gemini CLI, Windsurf, Cline, and Cursor/Grok are all **not verified** until someone runs the checks and adds a dated row. Installer tests passing in CI verify file placement only, not discovery or activation in any harness.
+No other harness has a verification record yet: Claude Code, GitHub Copilot, Kiro, OpenCode, Hermes Agent, Codex, Gemini CLI, Windsurf, Cline, and Cursor/Grok are all **not verified** until someone runs the checks and adds a dated row. Installer tests passing in CI verify file placement only, not discovery or activation in any harness.
 
 To add a record, run the scenario in a fresh session and append a row with the date, harness and version/model, OS and install scope, the exact check, `pass` / `fail` / `not verified`, and concrete evidence (skill listing, transcript excerpt, or command output). Then update the summary table to match the newest record for that harness. A `fail` row is as valuable as a `pass`: keep it, note the follow-up, and only supersede it with a newer dated row.
 

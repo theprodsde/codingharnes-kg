@@ -7,6 +7,15 @@ description: Write clear Git commit messages. Use when committing changes, draft
 
 Follow `../solid-tdd-craft/SKILL.md` and its Restrictions. This skill covers message wording only; it does not authorize committing, pushing, or rewriting history.
 
+## Procedure
+
+1. Read the staged diff. The message describes what is actually staged, not what you intended to do.
+2. Check whether the diff is one logical change. If it is not, split it before writing a message.
+3. Read the recent history for the project's convention: prefixes, ticket references, trailers.
+4. Write the imperative subject, under 72 characters, no trailing period.
+5. Add a body when the reason, migration impact, or a rejected alternative is not obvious.
+6. Check for secrets, personal data, and internal URLs before the message is committed.
+
 ## Rules
 
 - One logical change per commit. If the subject needs "and" to cover unrelated work, split the commit instead of widening the message.
@@ -33,9 +42,17 @@ Fixes #123
 ```text
 Add commit-messages skill
 
-Ships as the twentieth skill so installers copy it to every
-supported harness; test skill lists updated to match.
+Installers copy the whole canonical tree, so the new skill reaches
+every supported harness; test skill lists updated to match.
 ```
+
+## STOP conditions
+
+- STOP if the subject needs "and" to describe the change. Split the commit.
+- STOP if the message mentions work that is not in the staged diff.
+- STOP if a secret, credential, personal datum, or internal URL would enter the message.
+- STOP before committing, pushing, or rewriting history unless the user asked for it. This skill covers wording only.
+- STOP before referencing an issue as fixed when the change does not resolve it.
 
 ## Verification
 

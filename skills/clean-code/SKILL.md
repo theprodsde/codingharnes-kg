@@ -7,6 +7,15 @@ description: Improve readability and maintainability when writing, refactoring, 
 
 For implementation, follow `../solid-tdd-craft/SKILL.md` and its Restrictions; for refactoring, preserve behavior with `../tdd-workflow/SKILL.md`. Review requests remain read-only.
 
+## Procedure
+
+1. Run the project's formatter, linter, and type checks first. Fix what they report before judging anything by eye.
+2. Read the code you are about to change, and the code around it, for the conventions it already follows.
+3. Make the behavioral change first, under test. Keep cleanup separate from behavior change.
+4. Clean up only what your change touched: names that do not reveal intent, nesting you added, duplication your change created.
+5. Rerun the tests and checks. If behavior changed during cleanup, the cleanup was not behavior-preserving — revert and redo it.
+6. Report what improved and why; do not claim shorter code is automatically better.
+
 Use the project's formatter, linter, and conventions first. If the project has no limits, use these as warning thresholds rather than reasons for mechanical refactoring:
 
 | Measure | Guideline |
@@ -27,6 +36,14 @@ Use the project's formatter, linter, and conventions first. If the project has n
 - Keep modules cohesive and within the project's conventions. Split when responsibilities or reasons to change are genuinely independent, not just to satisfy a line count.
 - Preserve type safety and contracts. Prefer precise types, existing validation helpers, and explicit handling of optional values over unchecked casts or disabling diagnostics.
 - Reuse existing utilities before adding new ones. Remove superseded code only within the requested scope and ensure replacements have real callers; do not leave parallel unused implementations.
+
+## STOP conditions
+
+- STOP if a cleanup would change observable behavior. That is a behavioral change and needs its own test.
+- STOP if you are refactoring code the task did not ask you to touch.
+- STOP if the only justification is a threshold in the table above. These are prompts, not defects.
+- STOP before extracting an abstraction for a single case. Apply the Rule of Three.
+- STOP if a replacement would leave the superseded implementation in place with no callers.
 
 ## Verification
 

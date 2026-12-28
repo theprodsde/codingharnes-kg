@@ -20,6 +20,14 @@ Use when identity, credentials, login/logout, sessions, permissions, ownership, 
 4. Keep account creation, recovery, privilege changes, and service identities least-privileged. Use established abuse controls and audit events without leaking credentials or sensitive account details.
 5. Fail closed when identity or policy cannot be established. Return the established safe error and actionable internal diagnostics; avoid credential disclosure or unauthorized resource enumeration.
 
+## STOP conditions
+
+- STOP if the intended allow and deny rules are not written down. Ask the owner; do not infer a permission model from the code.
+- STOP if you have not tested the deny path. An allow-path test proves nothing about access control.
+- STOP before broadening a permission, a role, or a token scope to make something work.
+- STOP if a check runs only in the client, or only in a shared helper that the real entry point can bypass.
+- STOP if object-level or tenant ownership cannot be established for the records being accessed.
+
 ## Restrictions
 
 - Do not bypass middleware, create debug logins, hard-code privileged users, grant wildcard/admin permissions, or change deny-by-default policy without approved scope.
