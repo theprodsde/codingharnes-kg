@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- An opt-in, manual paired evaluation pack in `eval/` with repeatable validation-change, read-only review, and missing-prerequisite cases. It records observable evidence across skills-off and skills-on runs without adding API clients, dependencies, CI gates, or unsupported quality thresholds.
+- A 1280x640 social-preview image asset and a README link to open per-harness verification tasks.
 - `LICENSE` (Apache License 2.0) and `NOTICE`. The project had no licence at all, which left it under default copyright and legally unusable by anyone wanting to copy the skills into their own repository — the project's entire purpose. Apache-2.0 adds an express patent grant and permits relicensing of downstream modifications. Release archives now always include both files, as redistribution requires.
 - A licence section and badge in the README covering what installing a copy means, and an inbound-equals-outbound licensing statement in CONTRIBUTING.
 - Setup guide sections closing the five remaining gaps: "Confirm the install worked" (a three-step check with a per-harness discovery/loading table, and an explicit statement of what passing it does and does not establish), "Harness versions" (no minimum version is recorded for any harness; how to establish and contribute one), "Project and user-level scope together" (the two scopes are independent, and which one wins is harness-specific and unverified here), and "Keeping installed copies up to date" (installed copies are snapshots that never synchronize, with a count comparison to detect a stale one).

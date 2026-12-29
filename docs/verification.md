@@ -2,6 +2,8 @@
 
 How to run the installer tests and the manual harness acceptance scenarios.
 
+For a controlled comparison of task behavior with and without installed skills, use the [paired skill behavior evaluation pack](../eval/README.md). It is manual and separate from the installer test suite.
+
 ## Verify
 
 Start a new session in each harness and check that the skills are available. Try `/tdd-workflow` on a small behavior change and `/code-review` on a known diff. Always-on instructions guide the agent but do not replace tests or review.

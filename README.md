@@ -72,6 +72,8 @@ Check it worked: [Confirm the install worked](docs/installation.md#confirm-the-i
 
 **"Supported" means the installers write that harness's files, and the installer tests prove they land in the right place. It does not mean skill discovery or activation has been confirmed in that tool.** Only Muse has a verification record so far (discovery and explicit loading, 2026-12-22); every other harness in this table is explicitly **not verified**, however plausible its support looks. See [Verification](docs/verification.md#dated-verification-records) for the dated records, and please add one for your harness — a `fail` row is as useful as a `pass`.
 
+Want to help verify a harness? [Choose an open verification task](https://github.com/theprodsde/codingharnes-kg/labels/verification) for your tool.
+
 Harness names and paths in this table are checked against [harnesses.txt](harnesses.txt) by `tests/harness-manifest.tests.*`, which is the single source of truth for them.
 
 ## How the skills connect
@@ -141,6 +143,7 @@ Every source skill lives at `skills/<skill-id>/SKILL.md`, and its folder name ma
 - [Using the skills](docs/usage.md): invoking skills in each harness and prompt templates.
 - [Quality controls and production workflow](docs/quality-controls.md): acceptance criteria, external enforcement, release workflow.
 - [Verification](docs/verification.md): installer tests and manual harness acceptance scenarios.
+- [Skill behavior evaluation](eval/README.md): paired skills-off/skills-on tasks and evidence-based scoring.
 - [Creating a skill](docs/creating-skills.md): write your own skill and test it in your harness.
 - [Adding a harness](docs/adding-a-harness.md): add installer support for another agent tool.
 - [Changelog](CHANGELOG.md): what changed in each release.
@@ -151,9 +154,9 @@ Every source skill lives at `skills/<skill-id>/SKILL.md`, and its folder name ma
 Two claims in this repository are **unverified**, and we cannot test either from inside it:
 
 1. **These skills improve the quality of agent-written code.** The CI here proves the installers copy files correctly. It proves nothing about whether the guidance changes what an agent produces.
-2. **The procedures, stop conditions, and worked examples help smaller models decide better.** This is the reasoning behind `Procedure` blocks, `STOP conditions`, one-rule-per-bullet restrictions, and [references/EXAMPLES.md](skills/solid-tdd-craft/references/EXAMPLES.md) — but it is a hypothesis, not a measurement. There is no eval harness in this repository.
+2. **The procedures, stop conditions, and worked examples help smaller models decide better.** This is the reasoning behind `Procedure` blocks, `STOP conditions`, one-rule-per-bullet restrictions, and [references/EXAMPLES.md](skills/solid-tdd-craft/references/EXAMPLES.md) — but it is a hypothesis, not a measurement. There is no automated evaluation harness in this repository; the manual paired pack is a protocol, not measured results.
 
-If you use these skills on real work, please tell us what happened — **including when they made no difference or got in the way.** A negative result is more useful than silence, and changes what we remove.
+The repository now includes a [manual paired evaluation pack](eval/README.md), but no controlled cross-harness results have been recorded from it yet. If you use these skills on real work, please tell us what happened — **including when they made no difference or got in the way.** A negative result is more useful than silence, and changes what we remove.
 
 - Open a [field report](https://github.com/theprodsde/codingharnes-kg/issues/new?template=field_report.yml) for one task.
 - Use [Discussions](https://github.com/theprodsde/codingharnes-kg/discussions) for broader experience, comparisons, and which skills never get selected.
